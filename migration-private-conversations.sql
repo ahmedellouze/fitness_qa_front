@@ -257,6 +257,7 @@ CREATE POLICY "Experts can view all answers to private questions" ON answers
     );
 
 -- Politiques pour answers - INSERT et UPDATE
+DROP POLICY IF EXISTS "Experts can create answers" ON answers;
 CREATE POLICY "Experts can create answers" ON answers
     FOR INSERT TO authenticated
     WITH CHECK (
