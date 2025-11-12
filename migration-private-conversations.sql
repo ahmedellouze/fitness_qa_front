@@ -10,17 +10,11 @@ ALTER TABLE questions DROP CONSTRAINT IF EXISTS questions_status_check;
 
 -- Ajouter les nouvelles colonnes à la table questions (sans contrainte CHECK pour l'instant)
 ALTER TABLE questions
-ADD COLUMN IF NOT EXISTS assigned_expert_id UUID REFERENCES profiles(id),
 ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE,
 ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'open';
 
--- Ajouter la colonne requester_id à la table answers
-ALTER TABLE answers
-ADD COLUMN IF NOT EXISTS requester_id UUID REFERENCES profiles(id);
-
 -- Créer un index pour les performances
 CREATE INDEX IF NOT EXISTS idx_questions_is_private_status ON questions(is_private, status);
-CREATE INDEX IF NOT EXISTS idx_questions_assigned_expert ON questions(assigned_expert_id);
 
 -- =====================================================
 -- CORRECTION DES DONNÉES AVANT AJOUT DES CONTRAINTES
@@ -66,38 +60,6 @@ END $$;
 -- FONCTIONS UTILITAIRES
 -- =====================================================
 
--- Fonction pour vérifier si un expert peut répondre à une question
-CREATE OR REPLACE FUNCTION can_expert_answer_question(expert_uuid UUID, question_uuid UUID)
-RETURNS BOOLEAN AS $$
-DECLARE
-    question_status TEXT;
-    assigned_expert UUID;
-BEGIN
-    -- Récupérer le statut et l'expert assigné de la question
-    SELECT status, assigned_expert_id INTO question_status, assigned_expert
-    FROM questions
-    WHERE id = question_uuid;
-
-    -- Si la question n'existe pas
-    IF question_status IS NULL THEN
-        RETURN FALSE;
-    END IF;
-
-    -- Si la question est ouverte, n'importe quel expert peut répondre
-    IF question_status = 'open' THEN
-        RETURN TRUE;
-    END IF;
-
-    -- Si la question est assignée à cet expert, il peut continuer
-    IF question_status = 'assigned' AND assigned_expert = expert_uuid THEN
-        RETURN TRUE;
-    END IF;
-
-    -- Si la question est privée ou résolue, personne ne peut répondre
-    RETURN FALSE;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Fonction pour créer une conversation privée
 CREATE OR REPLACE FUNCTION create_private_conversation(question_uuid UUID, expert_uuid UUID)
 RETURNS UUID AS $$
@@ -126,30 +88,10 @@ BEGIN
 
     -- Marquer la question comme assignée à cet expert
     UPDATE questions
-    SET status = 'assigned', assigned_expert_id = expert_uuid
+    SET status = 'assigned'
     WHERE id = question_uuid;
 
     RETURN conversation_id;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
--- Fonction pour obtenir les questions disponibles pour un expert
-CREATE OR REPLACE FUNCTION get_available_questions_for_expert(expert_uuid UUID)
-RETURNS TABLE (
-    id UUID,
-    title TEXT,
-    content TEXT,
-    user_id UUID,
-    created_at TIMESTAMPTZ,
-    status TEXT
-) AS $$
-BEGIN
-    RETURN QUERY
-    SELECT q.id, q.title, q.content, q.user_id, q.created_at, q.status
-    FROM questions q
-    WHERE q.is_private = FALSE
-      AND (q.status = 'open' OR (q.status = 'assigned' AND q.assigned_expert_id = expert_uuid))
-    ORDER BY q.created_at DESC;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
@@ -217,9 +159,7 @@ CREATE POLICY "All authenticated users can view all questions" ON questions
     FOR SELECT TO authenticated
     USING (true);
 
-CREATE POLICY "Assigned experts can view their assigned questions" ON questions
-    FOR SELECT TO authenticated
-    USING (assigned_expert_id = auth.uid());
+-- Politique supprimée : assigned_expert_id n'existe plus
 
 -- Politique pour créer des questions (demandeurs)
 DROP POLICY IF EXISTS "Authenticated users can create questions" ON questions;
@@ -255,7 +195,6 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
             SELECT 1 FROM conversations
             WHERE conversations.question_id = answers.question_id
             AND conversations.expert_id = answers.expert_id
-            AND conversations.requester_id = answers.requester_id
             AND (conversations.requester_id = auth.uid() OR conversations.expert_id = auth.uid())
         )
     );
@@ -362,13 +301,6 @@ CREATE POLICY "Admins can manage all attachments" ON attachments
 -- MIGRATION DES DONNÉES EXISTANTES
 -- =====================================================
 
--- Remplir requester_id pour les réponses existantes
-UPDATE answers
-SET requester_id = questions.user_id
-FROM questions
-WHERE answers.question_id = questions.id
-  AND answers.requester_id IS NULL;
-
 -- Marquer les questions qui ont déjà des réponses comme privées
 UPDATE questions
 SET is_private = TRUE
@@ -377,29 +309,13 @@ WHERE id IN (
     FROM answers
 );
 
--- Assigner les experts aux questions qui ont des conversations
-UPDATE questions
-SET assigned_expert_id = conversations.expert_id,
-    status = 'assigned'
-FROM conversations
-WHERE questions.id = conversations.question_id
-  AND questions.assigned_expert_id IS NULL;
-
 -- =====================================================
 -- VÉRIFICATIONS
 -- =====================================================
 
 -- Vérifier que les fonctions existent
-SELECT 'can_expert_answer_question' as function_name,
-       CASE WHEN EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'can_expert_answer_question')
-            THEN 'EXISTS' ELSE 'MISSING' END as status
-UNION ALL
 SELECT 'create_private_conversation' as function_name,
        CASE WHEN EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_private_conversation')
-            THEN 'EXISTS' ELSE 'MISSING' END as status
-UNION ALL
-SELECT 'get_available_questions_for_expert' as function_name,
-       CASE WHEN EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'get_available_questions_for_expert')
             THEN 'EXISTS' ELSE 'MISSING' END as status;
 
 -- Ajouter la contrainte CHECK maintenant que les données sont corrigées
