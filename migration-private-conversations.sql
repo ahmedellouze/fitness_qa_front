@@ -264,12 +264,14 @@ CREATE POLICY "Experts can create answers" ON answers
         EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert' AND verified = true)
     );
 
+DROP POLICY IF EXISTS "Experts can update their own answers" ON answers;
 CREATE POLICY "Experts can update their own answers" ON answers
     FOR UPDATE TO authenticated
     USING (
         EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
     );
 
+DROP POLICY IF EXISTS "Admins can manage all answers" ON answers;
 CREATE POLICY "Admins can manage all answers" ON answers
     FOR ALL TO authenticated
     USING (
