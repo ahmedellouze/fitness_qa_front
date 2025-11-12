@@ -243,6 +243,7 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
         )
     );
 
+DROP POLICY IF EXISTS "Experts can view all answers to private questions" ON answers;
 CREATE POLICY "Experts can view all answers to private questions" ON answers
     FOR SELECT TO authenticated
     USING (
