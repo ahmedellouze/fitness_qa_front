@@ -208,6 +208,7 @@ CREATE POLICY "Assigned experts can view their assigned questions" ON questions
     USING (assigned_expert_id = auth.uid());
 
 -- Politique pour créer des questions (demandeurs)
+DROP POLICY IF EXISTS "Authenticated users can create questions" ON questions;
 CREATE POLICY "Authenticated users can create questions" ON questions
     FOR INSERT TO authenticated
     WITH CHECK (auth.uid() = user_id);
