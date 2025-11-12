@@ -191,6 +191,13 @@ CREATE POLICY "Users can view their own questions" ON questions
     FOR SELECT TO authenticated
     USING (user_id = auth.uid());
 
+CREATE POLICY "Experts can view all private questions" ON questions
+    FOR SELECT TO authenticated
+    USING (
+        is_private = TRUE AND
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
+    );
+
 CREATE POLICY "Assigned experts can view their assigned questions" ON questions
     FOR SELECT TO authenticated
     USING (assigned_expert_id = auth.uid());
