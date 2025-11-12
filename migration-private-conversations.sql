@@ -183,6 +183,11 @@ CREATE TRIGGER trigger_mark_question_private
 
 -- Politiques pour questions (mises à jour)
 DROP POLICY IF EXISTS "Anyone can view questions" ON questions;
+DROP POLICY IF EXISTS "Public questions are visible to all authenticated users" ON questions;
+DROP POLICY IF EXISTS "Users can view their own questions" ON questions;
+DROP POLICY IF EXISTS "Experts can view all private questions" ON questions;
+DROP POLICY IF EXISTS "Assigned experts can view their assigned questions" ON questions;
+
 CREATE POLICY "Public questions are visible to all authenticated users" ON questions
     FOR SELECT TO authenticated
     USING (is_private = FALSE);
@@ -215,6 +220,9 @@ CREATE POLICY "Users can view conversations they participate in" ON conversation
 
 -- Politiques pour answers (mises à jour)
 DROP POLICY IF EXISTS "Anyone can view answers" ON answers;
+DROP POLICY IF EXISTS "Anyone can view answers to public questions" ON answers;
+DROP POLICY IF EXISTS "Participants can view answers in their private conversations" ON answers;
+
 CREATE POLICY "Anyone can view answers to public questions" ON answers
     FOR SELECT TO authenticated
     USING (
@@ -234,6 +242,17 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
             AND conversations.expert_id = answers.expert_id
             AND (conversations.requester_id = auth.uid() OR conversations.expert_id = auth.uid())
         )
+    );
+
+CREATE POLICY "Experts can view all answers to private questions" ON answers
+    FOR SELECT TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM questions
+            WHERE questions.id = answers.question_id
+            AND questions.is_private = TRUE
+        ) AND
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
     );
 
 -- Politiques pour answers - INSERT et UPDATE
@@ -256,11 +275,27 @@ CREATE POLICY "Admins can manage all answers" ON answers
     );
 
 -- Politiques pour messages (mises à jour)
+DROP POLICY IF EXISTS "Users can view messages in their conversations" ON messages;
+DROP POLICY IF EXISTS "Users can send messages in their conversations" ON messages;
+DROP POLICY IF EXISTS "Admins can manage all messages" ON messages;
+
 CREATE POLICY "Users can view messages in their conversations" ON messages
     FOR SELECT TO authenticated
     USING (
         EXISTS (SELECT 1 FROM conversations WHERE id = messages.chat_id
                 AND (requester_id = auth.uid() OR expert_id = auth.uid()))
+    );
+
+CREATE POLICY "Experts can view all messages in private question conversations" ON messages
+    FOR SELECT TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM conversations c
+            JOIN questions q ON c.question_id = q.id
+            WHERE c.id = messages.chat_id
+            AND q.is_private = TRUE
+        ) AND
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
     );
 
 CREATE POLICY "Users can send messages in their conversations" ON messages
