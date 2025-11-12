@@ -196,6 +196,7 @@ CREATE POLICY "Users can view their own questions" ON questions
     FOR SELECT TO authenticated
     USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "All authenticated users can view all questions" ON questions;
 CREATE POLICY "All authenticated users can view all questions" ON questions
     FOR SELECT TO authenticated
     USING (true);
