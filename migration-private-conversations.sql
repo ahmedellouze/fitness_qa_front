@@ -287,17 +287,7 @@ CREATE POLICY "Users can view messages in their conversations" ON messages
                 AND (requester_id = auth.uid() OR expert_id = auth.uid()))
     );
 
-CREATE POLICY "Experts can view all messages in private question conversations" ON messages
-    FOR SELECT TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM conversations c
-            JOIN questions q ON c.question_id = q.id
-            WHERE c.id = messages.chat_id
-            AND q.is_private = TRUE
-        ) AND
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
-    );
+-- Supprimé : Les messages doivent rester privés par conversation
 
 CREATE POLICY "Users can send messages in their conversations" ON messages
     FOR INSERT TO authenticated
