@@ -16,6 +16,19 @@ CREATE INDEX IF NOT EXISTS idx_questions_is_private_status ON questions(is_priva
 CREATE INDEX IF NOT EXISTS idx_questions_assigned_expert ON questions(assigned_expert_id);
 
 -- =====================================================
+-- CORRECTION DES DONNÉES AVANT AJOUT DES CONTRAINTES
+-- =====================================================
+
+-- Corriger d'abord les statuts invalides (remplacer les valeurs avec accents)
+UPDATE questions
+SET status = 'assigned'
+WHERE status = 'assigné';
+
+UPDATE questions
+SET status = 'open'
+WHERE status NOT IN ('open', 'assigned', 'private', 'resolved');
+
+-- =====================================================
 -- MODIFICATIONS DE LA TABLE CONVERSATIONS
 -- =====================================================
 
@@ -211,15 +224,6 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
 -- =====================================================
 -- MIGRATION DES DONNÉES EXISTANTES
 -- =====================================================
-
--- Corriger d'abord les statuts invalides (remplacer les valeurs avec accents)
-UPDATE questions
-SET status = 'assigned'
-WHERE status = 'assigné';
-
-UPDATE questions
-SET status = 'open'
-WHERE status NOT IN ('open', 'assigned', 'private', 'resolved');
 
 -- Marquer les questions qui ont déjà des réponses comme privées
 UPDATE questions
