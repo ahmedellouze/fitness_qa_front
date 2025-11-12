@@ -12,7 +12,7 @@ DECLARE
     policy_name TEXT;
 BEGIN
     FOR policy_name IN
-        SELECT polname FROM pg_policies WHERE tablename = 'questions'
+        SELECT policyname FROM pg_policies WHERE tablename = 'questions'
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON questions', policy_name);
     END LOOP;
@@ -24,7 +24,7 @@ DECLARE
     policy_name TEXT;
 BEGIN
     FOR policy_name IN
-        SELECT polname FROM pg_policies WHERE tablename = 'answers'
+        SELECT policyname FROM pg_policies WHERE tablename = 'answers'
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON answers', policy_name);
     END LOOP;
@@ -36,7 +36,7 @@ DECLARE
     policy_name TEXT;
 BEGIN
     FOR policy_name IN
-        SELECT polname FROM pg_policies WHERE tablename = 'conversations'
+        SELECT policyname FROM pg_policies WHERE tablename = 'conversations'
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON conversations', policy_name);
     END LOOP;
@@ -48,7 +48,7 @@ DECLARE
     policy_name TEXT;
 BEGIN
     FOR policy_name IN
-        SELECT polname FROM pg_policies WHERE tablename = 'messages'
+        SELECT policyname FROM pg_policies WHERE tablename = 'messages'
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON messages', policy_name);
     END LOOP;
@@ -60,7 +60,7 @@ DECLARE
     policy_name TEXT;
 BEGIN
     FOR policy_name IN
-        SELECT polname FROM pg_policies WHERE tablename = 'attachments'
+        SELECT policyname FROM pg_policies WHERE tablename = 'attachments'
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON attachments', policy_name);
     END LOOP;
