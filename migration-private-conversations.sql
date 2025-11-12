@@ -5,11 +5,11 @@
 -- MODIFICATIONS DE LA TABLE QUESTIONS
 -- =====================================================
 
--- Ajouter les nouvelles colonnes à la table questions
+-- Ajouter les nouvelles colonnes à la table questions (sans contrainte CHECK pour l'instant)
 ALTER TABLE questions
 ADD COLUMN IF NOT EXISTS assigned_expert_id UUID REFERENCES profiles(id),
 ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE,
-ADD COLUMN IF NOT EXISTS status TEXT CHECK (status IN ('open', 'assigned', 'private', 'resolved')) DEFAULT 'open';
+ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'open';
 
 -- Créer un index pour les performances
 CREATE INDEX IF NOT EXISTS idx_questions_is_private_status ON questions(is_private, status);
@@ -253,6 +253,11 @@ UNION ALL
 SELECT 'get_available_questions_for_expert' as function_name,
        CASE WHEN EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'get_available_questions_for_expert')
             THEN 'EXISTS' ELSE 'MISSING' END as status;
+
+-- Ajouter la contrainte CHECK maintenant que les données sont corrigées
+ALTER TABLE questions
+ADD CONSTRAINT questions_status_check
+CHECK (status IN ('open', 'assigned', 'private', 'resolved'));
 
 -- Statistiques après migration
 SELECT
