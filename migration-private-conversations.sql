@@ -224,6 +224,87 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
         )
     );
 
+-- Politiques pour answers - INSERT et UPDATE
+CREATE POLICY "Experts can create answers" ON answers
+    FOR INSERT TO authenticated
+    WITH CHECK (
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert' AND verified = true)
+    );
+
+CREATE POLICY "Experts can update their own answers" ON answers
+    FOR UPDATE TO authenticated
+    USING (
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
+    );
+
+CREATE POLICY "Admins can manage all answers" ON answers
+    FOR ALL TO authenticated
+    USING (
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+    );
+
+-- Politiques pour messages (mises à jour)
+CREATE POLICY "Users can view messages in their conversations" ON messages
+    FOR SELECT TO authenticated
+    USING (
+        EXISTS (SELECT 1 FROM conversations WHERE id = messages.chat_id
+                AND (requester_id = auth.uid() OR expert_id = auth.uid()))
+    );
+
+CREATE POLICY "Users can send messages in their conversations" ON messages
+    FOR INSERT TO authenticated
+    WITH CHECK (
+        EXISTS (SELECT 1 FROM conversations WHERE id = messages.chat_id
+                AND (requester_id = auth.uid() OR expert_id = auth.uid()))
+    );
+
+CREATE POLICY "Admins can manage all messages" ON messages
+    FOR ALL TO authenticated
+    USING (
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+    );
+
+-- Politiques pour attachments (recreation complète)
+CREATE POLICY "Users can view attachments they uploaded" ON attachments
+    FOR SELECT TO authenticated
+    USING (uploaded_by = auth.uid());
+
+CREATE POLICY "Users can view attachments in their conversations" ON attachments
+    FOR SELECT TO authenticated
+    USING (
+        message_id IS NOT NULL AND EXISTS (
+            SELECT 1 FROM messages m
+            JOIN conversations c ON m.chat_id = c.id
+            WHERE m.id = attachments.message_id
+            AND (c.requester_id = auth.uid() OR c.expert_id = auth.uid())
+        )
+    );
+
+CREATE POLICY "Users can view attachments in their questions/answers" ON attachments
+    FOR SELECT TO authenticated
+    USING (
+        (question_id IS NOT NULL AND EXISTS (
+            SELECT 1 FROM questions WHERE id = attachments.question_id AND user_id = auth.uid()
+        )) OR
+        (answer_id IS NOT NULL AND EXISTS (
+            SELECT 1 FROM answers WHERE id = attachments.answer_id AND expert_id = auth.uid()
+        ))
+    );
+
+CREATE POLICY "Users can upload attachments" ON attachments
+    FOR INSERT TO authenticated
+    WITH CHECK (uploaded_by = auth.uid());
+
+CREATE POLICY "Users can delete their own attachments" ON attachments
+    FOR DELETE TO authenticated
+    USING (uploaded_by = auth.uid());
+
+CREATE POLICY "Admins can manage all attachments" ON attachments
+    FOR ALL TO authenticated
+    USING (
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+    );
+
 -- =====================================================
 -- MIGRATION DES DONNÉES EXISTANTES
 -- =====================================================
