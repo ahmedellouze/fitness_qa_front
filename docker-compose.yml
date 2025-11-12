@@ -1,0 +1,21 @@
+version: "3"
+
+services:
+  web-fitness_qa:
+    image: node:20-alpine
+    container_name: web-fitness_qa
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "8044:3000"
+    volumes:
+      - ./frontend:/app
+    environment:
+      - NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1YjI0MWxjajFlYWhpMGU1MGQ0bW10aTV0ejkiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxOTAwMDAwMDAwfQ.CRXP1A7WoeJoXeXjNni43kdQwgnWNRRe1DMbLYTn_I0
+    networks:
+      - fitness_qa_net
+
+networks:
+  fitness_qa_net:
+    driver: bridge
