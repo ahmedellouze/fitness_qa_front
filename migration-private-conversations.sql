@@ -259,17 +259,7 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
         )
     );
 
-DROP POLICY IF EXISTS "Experts can view all answers to private questions" ON answers;
-CREATE POLICY "Experts can view all answers to private questions" ON answers
-    FOR SELECT TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM questions
-            WHERE questions.id = answers.question_id
-            AND questions.is_private = TRUE
-        ) AND
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'expert')
-    );
+-- Supprimé : Les experts ne doivent voir que les réponses de leurs propres conversations
 
 -- Politiques pour answers - INSERT et UPDATE
 DROP POLICY IF EXISTS "Experts can create answers" ON answers;
