@@ -19,6 +19,15 @@ CREATE INDEX IF NOT EXISTS idx_questions_assigned_expert ON questions(assigned_e
 -- MODIFICATIONS DE LA TABLE CONVERSATIONS
 -- =====================================================
 
+-- Nettoyer les doublons avant d'ajouter la contrainte d'unicité
+-- Garder seulement la conversation la plus récente pour chaque triplet (question_id, requester_id, expert_id)
+DELETE FROM conversations
+WHERE id NOT IN (
+    SELECT DISTINCT ON (question_id, requester_id, expert_id) id
+    FROM conversations
+    ORDER BY question_id, requester_id, expert_id, created_at DESC
+);
+
 -- Ajouter une contrainte d'unicité pour éviter les doublons
 -- Une conversation = une relation unique demandeur-expert par question
 DO $$
