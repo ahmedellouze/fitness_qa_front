@@ -102,19 +102,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- Trigger pour marquer une question comme privée quand elle reçoit sa première réponse
 CREATE OR REPLACE FUNCTION mark_question_private_on_first_answer()
 RETURNS TRIGGER AS $$
-DECLARE
-    question_requester_id UUID;
 BEGIN
-    -- Récupérer l'ID du demandeur depuis la question
-    SELECT user_id INTO question_requester_id
-    FROM questions
-    WHERE id = NEW.question_id;
-
-    -- Définir automatiquement requester_id si pas fourni
-    IF NEW.requester_id IS NULL THEN
-        NEW.requester_id := question_requester_id;
-    END IF;
-
     -- Marquer la question comme privée si c'est la première réponse
     UPDATE questions
     SET is_private = TRUE
