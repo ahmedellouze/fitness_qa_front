@@ -313,10 +313,12 @@ CREATE POLICY "Admins can manage all messages" ON messages
     );
 
 -- Politiques pour attachments (recreation complète)
+DROP POLICY IF EXISTS "Users can view attachments they uploaded" ON attachments;
 CREATE POLICY "Users can view attachments they uploaded" ON attachments
     FOR SELECT TO authenticated
     USING (uploaded_by = auth.uid());
 
+DROP POLICY IF EXISTS "Users can view attachments in their conversations" ON attachments;
 CREATE POLICY "Users can view attachments in their conversations" ON attachments
     FOR SELECT TO authenticated
     USING (
@@ -328,6 +330,7 @@ CREATE POLICY "Users can view attachments in their conversations" ON attachments
         )
     );
 
+DROP POLICY IF EXISTS "Users can view attachments in their questions/answers" ON attachments;
 CREATE POLICY "Users can view attachments in their questions/answers" ON attachments
     FOR SELECT TO authenticated
     USING (
@@ -339,14 +342,17 @@ CREATE POLICY "Users can view attachments in their questions/answers" ON attachm
         ))
     );
 
+DROP POLICY IF EXISTS "Users can upload attachments" ON attachments;
 CREATE POLICY "Users can upload attachments" ON attachments
     FOR INSERT TO authenticated
     WITH CHECK (uploaded_by = auth.uid());
 
+DROP POLICY IF EXISTS "Users can delete their own attachments" ON attachments;
 CREATE POLICY "Users can delete their own attachments" ON attachments
     FOR DELETE TO authenticated
     USING (uploaded_by = auth.uid());
 
+DROP POLICY IF EXISTS "Admins can manage all attachments" ON attachments;
 CREATE POLICY "Admins can manage all attachments" ON attachments
     FOR ALL TO authenticated
     USING (
