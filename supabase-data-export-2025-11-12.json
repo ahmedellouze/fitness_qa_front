@@ -1,0 +1,488 @@
+{
+  "export_timestamp": "2025-11-12T11:08:47.074Z",
+  "database_url": "http://localhost:54321",
+  "tables": {
+    "profiles": [
+      {
+        "id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "role": "requester",
+        "name": "Ahmed Ellouze",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-07T10:54:53.63015+00:00",
+        "proof_path": null
+      },
+      {
+        "id": "c3e50cde-2ccc-4ca4-8e8b-5649066e8d0c",
+        "role": "admin",
+        "name": "admin",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-07T14:40:36.078088+00:00",
+        "proof_path": null
+      },
+      {
+        "id": "0dd51c8f-a11d-4aa8-8a18-84e4a00debc4",
+        "role": "expert",
+        "name": "exp5",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-07T15:31:34.969563+00:00",
+        "proof_path": null
+      },
+      {
+        "id": "96f0ae3a-af1c-4d99-bfb5-cda2c30bf5c4",
+        "role": "expert",
+        "name": "exp6",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-07T15:36:24.929111+00:00",
+        "proof_path": "96f0ae3a-af1c-4d99-bfb5-cda2c30bf5c4/1762529784935-download.pdf"
+      },
+      {
+        "id": "766abe84-5b2b-4545-a801-58e57d035eee",
+        "role": "expert",
+        "name": "exp7",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-07T15:39:45.817868+00:00",
+        "proof_path": "simulated/766abe84-5b2b-4545-a801-58e57d035eee/1762529985825-download.pdf"
+      },
+      {
+        "id": "42969b7b-fc2d-4928-998e-f13842b8f07e",
+        "role": "expert",
+        "name": "exp8",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-07T15:44:23.221812+00:00",
+        "proof_path": "simulated/42969b7b-fc2d-4928-998e-f13842b8f07e/1762530263236-Q_A_App.pdf"
+      },
+      {
+        "id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "role": "expert",
+        "name": "exp9",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-07T16:15:44.534761+00:00",
+        "proof_path": "simulated/146bd2b6-2b6c-4e20-aaa6-ca35e22afbba/1762532144539-Q_A_App.pdf"
+      },
+      {
+        "id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "role": "requester",
+        "name": "demendeur1",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-10T13:40:33.946915+00:00",
+        "proof_path": null
+      },
+      {
+        "id": "f798995f-2ffd-44c0-8571-96eee1bc5734",
+        "role": "expert",
+        "name": "exp11",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-11T10:08:53.252041+00:00",
+        "proof_path": "f798995f-2ffd-44c0-8571-96eee1bc5734/1762855733266-Q_A_App__1_.pdf"
+      },
+      {
+        "id": "7fb42e26-8b2a-4cb1-9b66-3263bf73bc66",
+        "role": "expert",
+        "name": "exp13",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T16:15:40.588754+00:00",
+        "proof_path": "7fb42e26-8b2a-4cb1-9b66-3263bf73bc66/1762877740600-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      },
+      {
+        "id": "98f1843b-071d-49b9-8755-2fe412b1e992",
+        "role": "expert",
+        "name": "exp14",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T16:18:31.057304+00:00",
+        "proof_path": "98f1843b-071d-49b9-8755-2fe412b1e992/1762877911066-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      },
+      {
+        "id": "ff97865d-fb8b-41c8-9269-536e39398f6d",
+        "role": "expert",
+        "name": "exp15",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T16:19:52.716133+00:00",
+        "proof_path": "ff97865d-fb8b-41c8-9269-536e39398f6d/1762877992721-Capture_d__cran_du_2025-11-06_17-03-31.png"
+      },
+      {
+        "id": "0f43317a-a6c7-4b32-af73-d5942865ac64",
+        "role": "expert",
+        "name": "exp16",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T16:21:44.390512+00:00",
+        "proof_path": "0f43317a-a6c7-4b32-af73-d5942865ac64/1762878104397-Capture_d__cran_du_2025-11-05_17-12-21.png"
+      },
+      {
+        "id": "42eb9138-1782-4873-af4d-6485ee4f839c",
+        "role": "expert",
+        "name": "exp17",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T20:33:48.202037+00:00",
+        "proof_path": "42eb9138-1782-4873-af4d-6485ee4f839c/1762893228217-Capture_d__cran_du_2025-11-06_09-48-57.png"
+      },
+      {
+        "id": "a6df9a57-2329-4de9-9058-afa9f403e6ee",
+        "role": "expert",
+        "name": "Ellouze Ahmed",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T20:34:29.582397+00:00",
+        "proof_path": "a6df9a57-2329-4de9-9058-afa9f403e6ee/1762893269588-Capture_d__cran_du_2025-10-20_14-45-23.png"
+      },
+      {
+        "id": "ce8067c3-8e24-4d8c-b7ff-d7ac0f064fb5",
+        "role": "expert",
+        "name": "exp18",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T20:38:07.195561+00:00",
+        "proof_path": "ce8067c3-8e24-4d8c-b7ff-d7ac0f064fb5/1762893487201-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      },
+      {
+        "id": "b6c80d91-0299-44a2-ad76-5a9959b78cd6",
+        "role": "expert",
+        "name": "exp19",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T20:39:32.157822+00:00",
+        "proof_path": "b6c80d91-0299-44a2-ad76-5a9959b78cd6/1762893572162-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      },
+      {
+        "id": "bb621b32-0fe4-47db-9936-6d89a9728702",
+        "role": "expert",
+        "name": "exp20",
+        "avatar_url": null,
+        "verified": false,
+        "created_at": "2025-11-11T20:44:04.63166+00:00",
+        "proof_path": "bb621b32-0fe4-47db-9936-6d89a9728702/1762893844637-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      },
+      {
+        "id": "28933098-d7d3-4a58-a1e6-4ea64622df7e",
+        "role": "expert",
+        "name": "exp25",
+        "avatar_url": null,
+        "verified": true,
+        "created_at": "2025-11-12T08:36:37.269789+00:00",
+        "proof_path": "28933098-d7d3-4a58-a1e6-4ea64622df7e/1762936597300-Capture_d__cran_de_2025-11-10_15-47-29.png"
+      }
+    ],
+    "questions": [
+      {
+        "id": "e5ca4ea4-a946-4334-bd37-81a952e27114",
+        "user_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "title": "test",
+        "content": "test",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-07T13:56:53.012727+00:00"
+      },
+      {
+        "id": "71ba5818-b619-469c-ad86-5cdd3b719402",
+        "user_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "title": "test2",
+        "content": "test2 test2 test2 test2",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-07T14:15:45.81391+00:00"
+      },
+      {
+        "id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "user_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "title": "Q1",
+        "content": "Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-10T14:24:42.023816+00:00"
+      },
+      {
+        "id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "user_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "title": "Q2",
+        "content": "Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2Q2",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-10T15:33:03.157265+00:00"
+      },
+      {
+        "id": "6d7369b2-ab7a-4121-9c27-d098bbc82da1",
+        "user_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "title": "Q3",
+        "content": "Q3Q3Q3Q3Q3Q3Q3Q3Q3Q3Q3Q3",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-10T15:34:13.764891+00:00"
+      },
+      {
+        "id": "e5c8007e-9bb8-48ad-b882-ccac6c41bb2c",
+        "user_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "title": "test uplod",
+        "content": "test uplod",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-11T08:03:38.446297+00:00"
+      },
+      {
+        "id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "user_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "title": "test uplod2",
+        "content": "test uplod2",
+        "media_url": null,
+        "status": "open",
+        "created_at": "2025-11-11T08:15:31.352898+00:00"
+      }
+    ],
+    "answers": [
+      {
+        "id": "421443fb-fbca-4e21-a4f9-9ee4ee5d3ee1",
+        "question_id": "71ba5818-b619-469c-ad86-5cdd3b719402",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "reponce n1",
+        "is_useful": false,
+        "created_at": "2025-11-10T10:26:31.671451+00:00",
+        "rating": null
+      },
+      {
+        "id": "2012e616-4324-478a-b9d0-45f96d26fd1d",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Rep :Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1",
+        "is_useful": false,
+        "created_at": "2025-11-10T14:25:10.371395+00:00",
+        "rating": null
+      },
+      {
+        "id": "536d8522-5f32-41be-ae2f-f55b550970f4",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "2 emme Reponse de calification",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:23:20.765038+00:00",
+        "rating": null
+      },
+      {
+        "id": "640b28db-2377-4953-a5f5-3ba76fe4823e",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Clarification details",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:24:14.101496+00:00",
+        "rating": null
+      },
+      {
+        "id": "96ef84c6-73d4-40fe-a7c3-f2d9a2d87347",
+        "question_id": "6d7369b2-ab7a-4121-9c27-d098bbc82da1",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Rep Q3Q3Q3Q3Q3Q3Q3Q3",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:34:41.200978+00:00",
+        "rating": null
+      },
+      {
+        "id": "079bbcd4-c2d4-47b1-9bf4-90f16fc1798f",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Rep1 Q2Q2Q2Q2Q2Q2Q2Q2Q2",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:33:22.846625+00:00",
+        "rating": 0
+      },
+      {
+        "id": "4dc531f4-9cb3-4135-ac7a-9677db89bd68",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Rep Details Sur reprise sur Q2",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:49:15.69213+00:00",
+        "rating": -1
+      },
+      {
+        "id": "b822b6c0-10c1-49a3-907e-faf7ebcc40a9",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "Details Sur reprise sur Q2 reprise details  plus details",
+        "is_useful": false,
+        "created_at": "2025-11-10T15:50:38.556796+00:00",
+        "rating": 1
+      },
+      {
+        "id": "5e30f7d4-e3e6-46b2-950b-9432773be00a",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "reponce uplod 2",
+        "is_useful": false,
+        "created_at": "2025-11-11T09:46:41.697497+00:00",
+        "rating": null
+      },
+      {
+        "id": "d465b849-b93e-4c23-9ab1-26fbc73ddcee",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "content": "2eme renonce avec pièce joint",
+        "is_useful": false,
+        "created_at": "2025-11-11T10:36:32.047964+00:00",
+        "rating": null
+      },
+      {
+        "id": "9e004b1a-15be-46f0-a72d-46284493af8a",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "expert_id": "28933098-d7d3-4a58-a1e6-4ea64622df7e",
+        "content": "test",
+        "is_useful": false,
+        "created_at": "2025-11-12T08:38:33.501222+00:00",
+        "rating": null
+      }
+    ],
+    "conversations": [
+      {
+        "id": "67467aa9-3fa2-4324-9cdc-47f8c1e178a8",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T14:25:10.398489+00:00",
+        "answer_id": "2012e616-4324-478a-b9d0-45f96d26fd1d",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "401c7b42-697e-4279-9472-df0169c5023a",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:23:20.785552+00:00",
+        "answer_id": "536d8522-5f32-41be-ae2f-f55b550970f4",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "c6a3d082-3ecd-43e9-90c8-71b76d3fcf6c",
+        "question_id": "313d3187-7e60-43a8-badb-05b9a709911e",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:24:14.118769+00:00",
+        "answer_id": "640b28db-2377-4953-a5f5-3ba76fe4823e",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "d01f037c-4091-420c-9ad1-d4d8571e06a1",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:33:22.904829+00:00",
+        "answer_id": "079bbcd4-c2d4-47b1-9bf4-90f16fc1798f",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "81816fe1-cb36-4c65-b196-20f4676aef51",
+        "question_id": "6d7369b2-ab7a-4121-9c27-d098bbc82da1",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:34:41.284671+00:00",
+        "answer_id": "96ef84c6-73d4-40fe-a7c3-f2d9a2d87347",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "25f64d82-3a7b-4c4e-a3b8-64c01b854d62",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:49:15.704868+00:00",
+        "answer_id": "4dc531f4-9cb3-4135-ac7a-9677db89bd68",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "9fb96cb9-4c7c-48fc-8264-27a74d3d1eb1",
+        "question_id": "a86b89b9-c433-4894-96d1-37d917c88943",
+        "requester_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-10T15:50:38.575448+00:00",
+        "answer_id": "b822b6c0-10c1-49a3-907e-faf7ebcc40a9",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "8049aa1a-cff1-4fd2-a8fe-85ffceba1699",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "requester_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-11T09:46:41.788053+00:00",
+        "answer_id": "5e30f7d4-e3e6-46b2-950b-9432773be00a",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "98e1b8ca-288c-497c-a03d-cf3d1e557cc4",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "requester_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "expert_id": "146bd2b6-2b6c-4e20-aaa6-ca35e22afbba",
+        "created_at": "2025-11-11T10:36:32.191876+00:00",
+        "answer_id": "d465b849-b93e-4c23-9ab1-26fbc73ddcee",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "d7f7854f-7698-4464-bff8-fe36ed90e77c",
+        "question_id": "725f35cb-e22e-4efe-b781-02accb6e44a7",
+        "requester_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "expert_id": "28933098-d7d3-4a58-a1e6-4ea64622df7e",
+        "created_at": "2025-11-12T08:38:33.902319+00:00",
+        "answer_id": "9e004b1a-15be-46f0-a72d-46284493af8a",
+        "status": "ACTIVE"
+      }
+    ],
+    "messages": [
+      {
+        "id": "e961c3f4-c10f-4af8-b78c-d9ce7628122a",
+        "chat_id": "67467aa9-3fa2-4324-9cdc-47f8c1e178a8",
+        "sender_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "content": "Reprise : Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1Q1",
+        "media_url": null,
+        "created_at": "2025-11-10T14:30:58.344939+00:00"
+      },
+      {
+        "id": "f41dc31e-b2e7-4d9b-9a8e-95f09d9b1f0c",
+        "chat_id": "401c7b42-697e-4279-9472-df0169c5023a",
+        "sender_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "content": "Reprise : sur clarification",
+        "media_url": null,
+        "created_at": "2025-11-10T15:23:54.083146+00:00"
+      },
+      {
+        "id": "2a2e0e9c-e1d5-499d-934c-8d91970c0537",
+        "chat_id": "d01f037c-4091-420c-9ad1-d4d8571e06a1",
+        "sender_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "content": "Reprise :Q2 details",
+        "media_url": null,
+        "created_at": "2025-11-10T15:48:38.309648+00:00"
+      },
+      {
+        "id": "79f91a05-18ae-4405-b8b5-dadc462528d3",
+        "chat_id": "25f64d82-3a7b-4c4e-a3b8-64c01b854d62",
+        "sender_id": "276e594b-a50c-42bc-ab37-181a27fc6cd2",
+        "content": "Rep Details Sur reprise sur Q2 reprise details",
+        "media_url": null,
+        "created_at": "2025-11-10T15:49:59.053225+00:00"
+      },
+      {
+        "id": "6e62fa29-53de-4f09-9e4f-c1c3f7927dde",
+        "chat_id": "8049aa1a-cff1-4fd2-a8fe-85ffceba1699",
+        "sender_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "content": "reponce uplod 2 continier la discution",
+        "media_url": null,
+        "created_at": "2025-11-11T10:10:34.718285+00:00"
+      },
+      {
+        "id": "da2df15f-dfbd-4508-86be-96279132d672",
+        "chat_id": "98e1b8ca-288c-497c-a03d-cf3d1e557cc4",
+        "sender_id": "3dc1c293-0d56-4f58-b2d1-e9d95d56bc3f",
+        "content": "2eme continiation avec pice joint",
+        "media_url": null,
+        "created_at": "2025-11-11T10:37:20.756843+00:00"
+      }
+    ],
+    "attachments": []
+  }
+}
