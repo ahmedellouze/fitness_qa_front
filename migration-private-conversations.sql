@@ -255,6 +255,7 @@ CREATE POLICY "Participants can view answers in their private conversations" ON 
             SELECT 1 FROM conversations
             WHERE conversations.question_id = answers.question_id
             AND conversations.expert_id = answers.expert_id
+            AND conversations.requester_id = answers.requester_id
             AND (conversations.requester_id = auth.uid() OR conversations.expert_id = auth.uid())
         )
     );
