@@ -5,30 +5,66 @@
 -- SUPPRESSION DES POLITIQUES RLS EXISTANTES
 -- =====================================================
 
--- Supprimer les politiques existantes qui entrent en conflit
-DROP POLICY IF EXISTS "Anyone can view questions" ON questions;
-DROP POLICY IF EXISTS "Authenticated users can create questions" ON questions;
-DROP POLICY IF EXISTS "Users can update their own questions" ON questions;
-DROP POLICY IF EXISTS "Admins can manage all questions" ON questions;
+-- Supprimer TOUTES les politiques existantes pour éviter les conflits
+-- Questions
+DO $$
+DECLARE
+    policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT polname FROM pg_policies WHERE tablename = 'questions'
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON questions', policy_name);
+    END LOOP;
+END $$;
 
-DROP POLICY IF EXISTS "Anyone can view answers" ON answers;
-DROP POLICY IF EXISTS "Experts can create answers" ON answers;
-DROP POLICY IF EXISTS "Experts can update their own answers" ON answers;
-DROP POLICY IF EXISTS "Admins can manage all answers" ON answers;
+-- Answers
+DO $$
+DECLARE
+    policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT polname FROM pg_policies WHERE tablename = 'answers'
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON answers', policy_name);
+    END LOOP;
+END $$;
 
-DROP POLICY IF EXISTS "Users can view conversations they participate in" ON conversations;
-DROP POLICY IF EXISTS "System can create conversations" ON conversations;
-DROP POLICY IF EXISTS "Admins can manage all conversations" ON conversations;
+-- Conversations
+DO $$
+DECLARE
+    policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT polname FROM pg_policies WHERE tablename = 'conversations'
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON conversations', policy_name);
+    END LOOP;
+END $$;
 
-DROP POLICY IF EXISTS "Users can view messages in their conversations" ON messages;
-DROP POLICY IF EXISTS "Users can send messages in their conversations" ON messages;
-DROP POLICY IF EXISTS "Admins can manage all messages" ON messages;
+-- Messages
+DO $$
+DECLARE
+    policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT polname FROM pg_policies WHERE tablename = 'messages'
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON messages', policy_name);
+    END LOOP;
+END $$;
 
-DROP POLICY IF EXISTS "Users can view attachments they uploaded" ON attachments;
-DROP POLICY IF EXISTS "Users can view attachments in their conversations" ON attachments;
-DROP POLICY IF EXISTS "Users can upload attachments" ON attachments;
-DROP POLICY IF EXISTS "Users can delete their own attachments" ON attachments;
-DROP POLICY IF EXISTS "Admins can manage all attachments" ON attachments;
+-- Attachments
+DO $$
+DECLARE
+    policy_name TEXT;
+BEGIN
+    FOR policy_name IN
+        SELECT polname FROM pg_policies WHERE tablename = 'attachments'
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON attachments', policy_name);
+    END LOOP;
+END $$;
 
 -- =====================================================
 -- VIDAGE DES TABLES (dans l'ordre pour respecter les contraintes)
