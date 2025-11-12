@@ -21,9 +21,17 @@ CREATE INDEX IF NOT EXISTS idx_questions_assigned_expert ON questions(assigned_e
 
 -- Ajouter une contrainte d'unicité pour éviter les doublons
 -- Une conversation = une relation unique demandeur-expert par question
-ALTER TABLE conversations
-ADD CONSTRAINT IF NOT EXISTS unique_conversation_per_question_expert
-UNIQUE(question_id, requester_id, expert_id);
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'unique_conversation_per_question_expert'
+    ) THEN
+        ALTER TABLE conversations
+        ADD CONSTRAINT unique_conversation_per_question_expert
+        UNIQUE(question_id, requester_id, expert_id);
+    END IF;
+END $$;
 
 -- =====================================================
 -- FONCTIONS UTILITAIRES
