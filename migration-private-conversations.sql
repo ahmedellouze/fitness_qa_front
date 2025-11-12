@@ -5,6 +5,9 @@
 -- MODIFICATIONS DE LA TABLE QUESTIONS
 -- =====================================================
 
+-- Supprimer la contrainte CHECK existante si elle existe
+ALTER TABLE questions DROP CONSTRAINT IF EXISTS questions_status_check;
+
 -- Ajouter les nouvelles colonnes à la table questions (sans contrainte CHECK pour l'instant)
 ALTER TABLE questions
 ADD COLUMN IF NOT EXISTS assigned_expert_id UUID REFERENCES profiles(id),
