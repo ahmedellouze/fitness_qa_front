@@ -195,6 +195,11 @@ CREATE POLICY "Assigned experts can view their assigned questions" ON questions
     FOR SELECT TO authenticated
     USING (assigned_expert_id = auth.uid());
 
+-- Politique pour créer des questions (demandeurs)
+CREATE POLICY "Authenticated users can create questions" ON questions
+    FOR INSERT TO authenticated
+    WITH CHECK (auth.uid() = user_id);
+
 -- Politiques pour conversations (mises à jour)
 DROP POLICY IF EXISTS "Users can view conversations they participate in" ON conversations;
 CREATE POLICY "Users can view conversations they participate in" ON conversations
