@@ -14,6 +14,10 @@ ADD COLUMN IF NOT EXISTS assigned_expert_id UUID REFERENCES profiles(id),
 ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE,
 ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'open';
 
+-- Ajouter la colonne requester_id à la table answers
+ALTER TABLE answers
+ADD COLUMN IF NOT EXISTS requester_id UUID REFERENCES profiles(id);
+
 -- Créer un index pour les performances
 CREATE INDEX IF NOT EXISTS idx_questions_is_private_status ON questions(is_private, status);
 CREATE INDEX IF NOT EXISTS idx_questions_assigned_expert ON questions(assigned_expert_id);
@@ -156,7 +160,19 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- Trigger pour marquer une question comme privée quand elle reçoit sa première réponse
 CREATE OR REPLACE FUNCTION mark_question_private_on_first_answer()
 RETURNS TRIGGER AS $$
+DECLARE
+    question_requester_id UUID;
 BEGIN
+    -- Récupérer l'ID du demandeur depuis la question
+    SELECT user_id INTO question_requester_id
+    FROM questions
+    WHERE id = NEW.question_id;
+
+    -- Définir automatiquement requester_id si pas fourni
+    IF NEW.requester_id IS NULL THEN
+        NEW.requester_id := question_requester_id;
+    END IF;
+
     -- Marquer la question comme privée si c'est la première réponse
     UPDATE questions
     SET is_private = TRUE
@@ -354,6 +370,13 @@ CREATE POLICY "Admins can manage all attachments" ON attachments
 -- =====================================================
 -- MIGRATION DES DONNÉES EXISTANTES
 -- =====================================================
+
+-- Remplir requester_id pour les réponses existantes
+UPDATE answers
+SET requester_id = questions.user_id
+FROM questions
+WHERE answers.question_id = questions.id
+  AND answers.requester_id IS NULL;
 
 -- Marquer les questions qui ont déjà des réponses comme privées
 UPDATE questions
