@@ -46,12 +46,16 @@ CREATE POLICY "Users can view attachments in questions/answers of their conversa
             LEFT JOIN answers a ON a.question_id = q.id
             LEFT JOIN conversations conv ON conv.question_id = q.id
             WHERE (
-                -- Cas 1: Fichier attaché à ma propre question
+                -- Cas 1: Fichier attaché à ma propre question (toujours visible)
                 (attachments.question_id = q.id AND q.user_id = auth.uid()) OR
-                -- Cas 2: Fichier attaché à une réponse où je suis l'expert qui a répondu
+                -- Cas 2: Fichier attaché à une réponse où je suis l'expert qui a répondu (toujours visible)
                 (attachments.answer_id = a.id AND a.expert_id = auth.uid()) OR
-                -- Cas 3: Fichier attaché à une réponse dans une conversation où je participe (demandeur ou expert)
-                (attachments.answer_id = a.id AND conv.question_id = q.id AND (
+                -- Cas 3: Fichier attaché à UNE QUESTION dans une conversation où je participe (demandeur ou expert)
+                (attachments.question_id = q.id AND conv.question_id = q.id AND (
+                    conv.requester_id = auth.uid() OR conv.expert_id = auth.uid()
+                )) OR
+                -- Cas 4: Fichier attaché à UNE RÉPONSE dans une conversation où je participe (demandeur ou expert)
+                (attachments.answer_id = a.id AND a.question_id = q.id AND conv.question_id = q.id AND (
                     conv.requester_id = auth.uid() OR conv.expert_id = auth.uid()
                 ))
             )
