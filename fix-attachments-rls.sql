@@ -16,6 +16,9 @@ DROP POLICY IF EXISTS "Users can delete their own attachments" ON attachments;
 DROP POLICY IF EXISTS "Admins can manage all attachments" ON attachments;
 DROP POLICY IF EXISTS "Users can view attachments in questions/answers of conversations they participate in" ON attachments;
 
+-- Supprimer aussi la politique qui pourrait exister avec un nom légèrement différent
+DROP POLICY IF EXISTS "Users can view attachments in questions/answers of their conversations" ON attachments;
+
 -- ===================================================
 -- CRÉATION DES NOUVELLES POLITIQUES RLS CORRECTED
 -- ===================================================
