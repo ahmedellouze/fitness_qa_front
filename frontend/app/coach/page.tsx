@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { FirstQuestionAnswer } from "@/components/FirstQuestionAnswer"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabaseClient"
 import { Button } from "@/components/ui/button"
@@ -762,46 +763,23 @@ export default function CoachPage() {
               {/* Chat Content */}
               <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50">
                 <div className="max-w-4xl mx-auto space-y-4">
-                  {/* Question */}
-                  <div className="bg-white rounded-lg p-4 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-2">Question</h3>
-                    <p className="text-gray-700">{question.content || question.description}</p>
-                    {/* Fichiers joints de la question */}
-                    {conversationQuestionFiles[selectedItem.id] && conversationQuestionFiles[selectedItem.id].length > 0 && (
-                      <div className="mt-3">
-                        <FileAttachments
-                          files={conversationQuestionFiles[selectedItem.id]}
-                          canDelete={false}
-                          compact={true}
-                          className="border-t border-gray-100 pt-3 mt-3"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Answer (if exists) */}
+                  {/* Question et première réponse */}
                   {question.answers && question.answers.length > 0 && (
-                    <div className="bg-blue-50 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-semibold">
-                          {userData?.name?.charAt(0) || 'C'}
-                        </div>
-                        <span className="font-semibold text-gray-900">{userData?.name || 'Coach'}</span>
-                        <span className="text-xs text-gray-500">Réponse</span>
-                      </div>
-                      <p className="text-gray-800">{question.answers[0].content}</p>
-                      {/* Fichiers joints de la réponse */}
-                      {conversationAnswerFiles[question.answers[0].id] && conversationAnswerFiles[question.answers[0].id].length > 0 && (
-                        <div className="mt-3">
-                          <FileAttachments
-                            files={conversationAnswerFiles[question.answers[0].id]}
-                            canDelete={false}
-                            compact={true}
-                            className="border-t border-blue-200 pt-3 mt-3"
-                          />
-                        </div>
-                      )}
-                    </div>
+                    <FirstQuestionAnswer
+                      question={{
+                        id: question.id,
+                        title: question.title,
+                        content: question.content || question.description,
+                        created_at: question.created_at,
+                        user_id: question.user_id,
+                        profiles: question.profiles
+                      }}
+                      answer={question.answers[0]}
+                      questionFiles={conversationQuestionFiles[selectedItem.id] || []}
+                      answerFiles={conversationAnswerFiles[question.answers[0].id] || []}
+                      currentUserName={question.profiles?.name || 'Demandeur'}
+                      isCoachPage={true}
+                    />
                   )}
 
                   <ChatMessages
