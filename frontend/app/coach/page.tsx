@@ -767,8 +767,8 @@ export default function CoachPage() {
                   {question.answers && question.answers.length > 0 && (
                     <FirstQuestionAnswer
                       question={{
-                        id: question.id,
-                        title: question.title,
+                        id: question.questionId || question.id,
+                        title: question.originalTitle || question.title,
                         content: question.content || question.description,
                         created_at: question.created_at,
                         user_id: question.user_id,
