@@ -156,6 +156,23 @@ CREATE POLICY "Users can view attachments in their conversations" ON attachments
     AND (c.requester_id = auth.uid() OR c.expert_id = auth.uid())
   )
 );
+-- NOUVELLE POLITIQUE : Users can view attachments in questions/answers of their conversations
+CREATE POLICY "Users can view attachments in questions/answers of conversations they participate in" ON attachments FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM questions q
+    LEFT JOIN answers a ON a.question_id = q.id
+    LEFT JOIN conversations c ON c.question_id = q.id
+    WHERE (
+      -- Fichier attaché à une question que je possède OU à une réponse/à ma propre réponse
+      (attachments.question_id = q.id AND q.user_id = auth.uid()) OR
+      -- Fichier attaché à une réponse dans une conversation où je participe
+      (attachments.answer_id = a.id AND (
+        a.expert_id = auth.uid() OR
+        EXISTS (SELECT 1 FROM conversations WHERE question_id = q.id AND (requester_id = auth.uid() OR expert_id = auth.uid()))
+      ))
+    )
+  )
+);
 CREATE POLICY "Users can upload attachments" ON attachments FOR INSERT WITH CHECK (auth.uid() = uploaded_by);
 CREATE POLICY "Users can delete their own attachments" ON attachments FOR DELETE USING (auth.uid() = uploaded_by);
 CREATE POLICY "Admins can manage all attachments" ON attachments FOR ALL USING (

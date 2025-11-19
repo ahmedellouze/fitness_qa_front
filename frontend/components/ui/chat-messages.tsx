@@ -97,7 +97,7 @@ export function ChatMessages({ messages, loadingMessages, userData, conversation
                 {/* Afficher les fichiers attachés au message si ils existent */}
                 <FileAttachments
                   files={messageFiles?.[message.id] || []}
-                  canDelete={userData?.id && message.sender_id === userData.id}
+                  canDelete={!!(userData?.id && message.sender_id === userData.id)}
                   compact={true}
                   className="mt-2"
                 />

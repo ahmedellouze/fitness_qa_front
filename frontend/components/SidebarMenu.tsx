@@ -1,4 +1,5 @@
-import { MessageCircle, ChevronDown, ChevronRight } from "lucide-react"
+import { ChevronDown, ChevronRight } from "lucide-react"
+import { DiscussionItem } from "./DiscussionItem"
 
 interface SidebarMenuProps {
   answeredQuestions: any[]
@@ -10,6 +11,7 @@ interface SidebarMenuProps {
   expandedCategories: { answered: boolean, chat: boolean, waiting?: boolean }
   onToggleCategory: (category: "answered" | "chat" | "waiting") => void
   userData: { name: string } | null
+  isCoachPage: boolean
 }
 
 export function SidebarMenu({
@@ -21,7 +23,8 @@ export function SidebarMenu({
   onSelectConversation,
   expandedCategories,
   onToggleCategory,
-  userData
+  userData,
+  isCoachPage
 }: SidebarMenuProps) {
   const toggleCategory = (category: "answered" | "chat" | "waiting") => {
     onToggleCategory(category)
@@ -94,44 +97,16 @@ export function SidebarMenu({
           </button>
           {expandedCategories.chat && (
             <div className="mt-2 space-y-1">
-              {chatConversations.map((c: any) => {
-                return (
-                  <button
-                    key={c.id}
-                    onClick={() => {
-                      onSelectConversation(c.id)
-                    }}
-                    className={`w-full text-left p-3 rounded-lg transition-colors ${
-                      selectedItem?.type === 'conversation' && selectedItem.id === c.id
-                        ? "bg-blue-100 border-l-4 border-blue-500"
-                        : "hover:bg-gray-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <MessageCircle className="w-3 h-3 text-blue-500" />
-                      <p className="text-sm font-medium text-gray-900 truncate">{c.title}</p>
-                    </div>
-                    <div className="text-xs text-gray-500 mt-1 space-y-0.5">
-                      <p>Répondu le : {c.answers?.[0]?.created_at ? new Date(c.answers[0].created_at).toLocaleDateString('fr-FR') : 'Date inconnue'}</p>
-                      {/* Pour trainee : affiche l'expert avec qui on discute */}
-                      {/* Pour coach : affiche le demandeur avec qui on discute */}
-                      {c.originalTitle ? (
-                        <>
-                          <p>Question: {c.originalTitle}</p>
-                          {/* Coach discute avec le demandeur */}
-                          <p>Avec : "{c.profiles?.name || 'Demandeur'}"</p>
-                        </>
-                      ) : (
-                        <>
-                          <p>Posé par : "{c.profiles?.name || 'Utilisateur'}"</p>
-                          <p>Répondu par : "{c.answers?.[0]?.profiles?.name || 'Coach'}"</p>
-                        </>
-                      )}
-                      <p>Messages : {c.messageCount || 0}</p>
-                    </div>
-                  </button>
-                );
-              })}
+
+              {chatConversations.map((c: any) => (
+                <DiscussionItem
+                  key={c.id}
+                  conversation={c}
+                  isCoachPage={isCoachPage}
+                  onClick={() => onSelectConversation(c.id)}
+                  isSelected={selectedItem?.type === 'conversation' && selectedItem.id === c.id}
+                />
+              ))}
             </div>
           )}
         </div>

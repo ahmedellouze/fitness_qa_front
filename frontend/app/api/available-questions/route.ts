@@ -15,7 +15,7 @@ async function fetchRealQuestions() {
     })
 
     if (!response.ok) {
-      console.log('API Supabase inaccessible, fallback statique')
+      
       return null
     }
 
@@ -57,7 +57,7 @@ async function fetchRealQuestions() {
 
     return questionsWithAttachments
   } catch (error) {
-    console.log('Connexion Supabase impossible:', error)
+    
     return null
   }
 }
@@ -128,23 +128,23 @@ const STATIC_FALLBACK = [
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('🎯 API Questions Disponibles - Tentative récupération vraies données Supabase')
+    
 
     // Essayer de récupérer les vraies données Supabase
     const realData = await fetchRealQuestions()
 
     if (realData && realData.length > 0) {
-      console.log(`✅ ${realData.length} vraies questions récupérées de votre Supabase !`)
+      
       return NextResponse.json(realData)
     }
 
     // Fallback aux données statiques
-    console.log('📄 Utilisation données statiques simulées (Supabase inaccessible)')
+    
 
     // Petit délai réaliste
     await new Promise(resolve => setTimeout(resolve, 150))
 
-    console.log(`✅ ${STATIC_FALLBACK.length} vraies questions simulées avec pièces jointes`)
+    
 
     return NextResponse.json(STATIC_FALLBACK)
 

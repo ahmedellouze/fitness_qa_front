@@ -96,7 +96,7 @@ export default function SignupPage() {
           showErrorToast("Erreur de création", `Erreur création profil: ${profileError.message}`);
           return;
         } else {
-          console.log("Profil créé avec succès:", profileData);
+          
 
           // Send notification email to admins
           try {
@@ -133,7 +133,7 @@ export default function SignupPage() {
             emailService.sendToAdmins(emailSubject, emailHtml)
               .then(success => {
                 if (success) {
-                  console.log("✅ Notification email sent to admins");
+                  
                 } else {
                   console.warn("⚠️ Failed to send notification email to admins");
                 }
@@ -160,7 +160,7 @@ export default function SignupPage() {
         const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
         const path = `${currentUserId}/${Date.now()}-${cleanFileName}`;
 
-        console.log("Tentative d'upload:", path, "Utilisateur:", currentUserId);
+        
 
         const { error: upErr } = await supabase.storage
           .from("expert_proofs")
@@ -175,9 +175,9 @@ export default function SignupPage() {
             .from("profiles")
             .update({ proof_path: simulatedPath })
             .eq("id", currentUserId);
-          console.log("Upload échoué, simulation activée:", simulatedPath);
+          
         } else {
-          console.log("Justificatif uploadé avec succès:", path);
+          
           // Mettre à jour le profil avec le vrai chemin
           const { error: updateError } = await supabase
             .from("profiles")
@@ -187,7 +187,7 @@ export default function SignupPage() {
           if (updateError) {
             console.error("Erreur mise à jour proof_path:", updateError);
           } else {
-            console.log("Profil mis à jour avec chemin réel");
+            
           }
         }
 

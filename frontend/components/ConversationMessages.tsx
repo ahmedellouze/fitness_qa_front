@@ -47,6 +47,11 @@ export function ConversationMessages({
   messageFiles = {},
   isCoachPage = false
 }: ConversationMessagesProps) {
+  console.log('🗨️ ConversationMessages rendu avec:', {
+    messageCount: messages.length,
+    messageFilesCount: Object.keys(messageFiles).length,
+    messageFiles: messageFiles
+  })
 
   // Affichage de chargement
   if (loadingMessages) {
@@ -128,18 +133,6 @@ export function ConversationMessages({
                     {message.content}
                   </p>
 
-                  {/* Pièces jointes du message */}
-                  {messageFiles[message.id] && messageFiles[message.id].length > 0 && (
-                    <div className="mt-2">
-                      <FileAttachments
-                        files={messageFiles[message.id]}
-                        canDelete={false}
-                        compact={true}
-                        className="border-t-0 pt-0"
-                      />
-                    </div>
-                  )}
-
                   {/* Horodatage */}
                   <p className={`text-xs mt-2 font-medium ${timeColor}`}>
                     {new Date(message.created_at).toLocaleString('fr-FR', {
@@ -149,6 +142,18 @@ export function ConversationMessages({
                       month: '2-digit'
                     })}
                   </p>
+
+                  {/* Pièces jointes du message - en bas du message */}
+                  {messageFiles[message.id] && messageFiles[message.id].length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-gray-200 border-opacity-30">
+                      <FileAttachments
+                        files={messageFiles[message.id]}
+                        canDelete={false}
+                        compact={true}
+                        className="border-t-0 pt-0"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

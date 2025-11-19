@@ -113,7 +113,7 @@ function QuestionsContent() {
   }
 
   async function loadQuestions() {
-    console.log("loadQuestions - User:", user);
+    
 
     if (user?.role === 'requester') {
       // Les demandeurs voient toutes leurs questions (publiques et privées)
@@ -344,7 +344,7 @@ function QuestionsContent() {
         const files = await getFilesForAnswer(answer.id);
         filesMap[answer.id] = files;
       } catch (error) {
-        console.log('Table attachments pas encore créée, fichiers ignorés');
+        
         filesMap[answer.id] = [];
       }
 
@@ -355,7 +355,7 @@ function QuestionsContent() {
             const messageFiles = await getFilesForMessage(message.id);
             messageFilesMap[message.id] = messageFiles;
           } catch (error) {
-            console.log('Erreur chargement fichiers message:', error);
+            
             messageFilesMap[message.id] = [];
           }
         }
@@ -371,7 +371,7 @@ function QuestionsContent() {
       const files = await getFilesForQuestion(questionId);
       setQuestionFiles(files);
     } catch (error) {
-      console.log('Table attachments pas encore créée, fichiers ignorés');
+      
       setQuestionFiles([]);
     }
   }
@@ -426,7 +426,7 @@ function QuestionsContent() {
         if (conversationError) {
           console.error("Erreur création conversation:", conversationError);
         } else {
-          console.log("Conversation créée/mise à jour pour la réponse");
+          
         }
       }
 
@@ -507,11 +507,6 @@ function QuestionsContent() {
 
       if (convError || !conversationData) {
         console.error("Erreur récupération conversation:", convError);
-        console.log("Recherche conversation pour:", {
-          question_id: selectedQuestion.id,
-          requester_id: selectedQuestion.user_id,
-          expert_id: answers.find(a => a.id === answerId)?.expert_id
-        });
         throw new Error("Conversation introuvable");
       }
 
@@ -545,7 +540,7 @@ function QuestionsContent() {
 
       // Recharger les réponses pour afficher le nouveau message
       await loadAnswers(selectedQuestion.id);
-      console.log("Message de suivi envoyé dans la conversation");
+      
 
     } catch (error) {
       console.error("Erreur continueDiscussion:", error);
