@@ -13,6 +13,7 @@ import { MessageCircle, CheckCircle, X, ChevronDown, ChevronRight, Send, Menu, U
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import PageHeader from "@/components/PageHeader"
 import { ChatMessages } from "@/components/ui/chat-messages"
+import { ConversationMessages } from "@/components/ConversationMessages"
 import { SidebarMenu } from "@/components/SidebarMenu"
 import { FileAttachments } from "@/components/FileAttachments"
 import { useFileUpload, UploadedFile } from "@/lib/useFileUpload"
@@ -49,6 +50,7 @@ export default function CoachPage() {
   const [questionFiles, setQuestionFiles] = useState<UploadedFile[]>([])
   const [answerFiles, setAnswerFiles] = useState<{ [answerId: string]: UploadedFile[] }>({})
   const [messageFiles, setMessageFiles] = useState<{ [messageId: string]: UploadedFile[] }>({})
+  const [messageFilesVersion, setMessageFilesVersion] = useState(0) // 🔥 Force re-render
   const [conversationQuestionFiles, setConversationQuestionFiles] = useState<{ [conversationId: string]: UploadedFile[] }>({})
   const [conversationAnswerFiles, setConversationAnswerFiles] = useState<{ [answerId: string]: UploadedFile[] }>({})
 
@@ -100,7 +102,7 @@ export default function CoachPage() {
       const { data: { user: authUser } } = await supabase.auth.getUser()
       if (!authUser) return
 
-      console.log('🔍 Récupération questions disponibles pour expert:', authUser.id)
+      
 
       // 1. D'abord récupérer les IDs des questions répondues par ce coach
       const { data: userAnswers, error: answersError } = await supabase
@@ -128,8 +130,8 @@ export default function CoachPage() {
       const answeredIds = new Set(userAnswers?.map(a => a.question_id) || [])
       const messagedIds = new Set(userConversations?.map(c => c.question_id) || [])
 
-      console.log(`✅ Coach a répondu à ${answeredIds.size} questions`)
-      console.log(`💬 Coach discute avec ${messagedIds.size} demandeurs`)
+      
+      
 
       // 🔥 OPTIMISATION ULTIME : UNE SEULE REQUÊTE pour TOUT récupérer !
       // TOUTES les questions (publiques + privées) + pièces jointes + réponses (filtrage côté client)
@@ -204,7 +206,7 @@ export default function CoachPage() {
           return
         }
 
-        console.log('📊 Toutes les réponses de ce coach:', allAnswersByCoach?.length || 0)
+        
 
         // Récupérer TOUTES les conversations de ce coach
         const { data: allConversations, error: secondConversationsError } = await supabase
@@ -223,7 +225,7 @@ export default function CoachPage() {
           console.error('Erreur récupération conversations:', secondConversationsError)
           setChatQuestions([])
         } else {
-          console.log(`📊 ${allConversations?.length || 0} conversations trouvées pour ce coach`)
+          
 
           // Créer les questions pour "Discussions" (avec réponses ET messages)
           const chatConversations: any[] = []
@@ -238,38 +240,51 @@ export default function CoachPage() {
                   .eq('chat_id', conv.id)
 
                 if (messagesError) {
-                  console.log(`ℹ️ Pas de table messages ou erreur pour conversation ${conv.id}, ignorée`)
+                  
                   continue
                 }
 
                 const count = messageCount?.length || 0
-                console.log(`💬 Conversation ${conv.id} (question ${conv.question_id}) : ${count} messages`)
+                
 
                 // Seulement si il y a des messages, on l'ajoute aux discussions
                 if (count > 0) {
                   questionsInConversationsWithMessages.add(conv.question_id)
 
-                  // Récupérer les détails de la question et réponse pour l'affichage
+                  // Récupérer les détails de la question
                   const { data: questionDetails, error: questionError } = await supabase
                     .from('questions')
                     .select(`
-                      *,
-                      profiles:user_id(name),
-                      answers!inner(id, expert_id, content, created_at)
+                      id,
+                      title,
+                      content,
+                      created_at,
+                      user_id,
+                      profiles:user_id(name)
                     `)
                     .eq('id', conv.question_id)
-                    .eq('answers.expert_id', authUser.id)
                     .single()
 
                   if (!questionError && questionDetails) {
+                    // Récupérer LA réponse de ce coach pour cette question
+                    const { data: coachAnswer, error: answerError } = await supabase
+                      .from('answers')
+                      .select('id, content, created_at, expert_id, profiles:expert_id(name)')
+                      .eq('question_id', conv.question_id)
+                      .eq('expert_id', authUser.id)
+                      .single()
+
+
+
+                    // Même si pas de réponse encore, afficher la conversation
                     chatConversations.push({
                       id: conv.id,
                       questionId: conv.question_id,
-                      title: `Discussion avec ${questionDetails.profiles?.name || 'Demandeur'}`,
+                      title: `Discussion avec ${questionDetails.profiles?.[0]?.name || 'Demandeur'}`,
                       originalTitle: questionDetails.title,
                       content: questionDetails.content,
                       profiles: questionDetails.profiles,
-                      answers: [questionDetails.answers[0]], // Garder seulement la réponse de ce coach
+                      answers: coachAnswer ? [coachAnswer] : [], // Peut être vide temporairement
                       expert_id: conv.expert_id,
                       messageCount: count,
                       created_at: questionDetails.created_at
@@ -277,14 +292,14 @@ export default function CoachPage() {
                   }
                 }
               } catch (error) {
-                console.log(`Erreur vérification messages pour conversation ${conv.id}:`, error)
+                
                 continue
               }
             }
           }
 
           setChatQuestions(chatConversations)
-          console.log(`💬 ${chatConversations.length} discussions actives avec messages`)
+          
         }
 
         // Maintenant créer les "Répondues" : RÉPONSES DU COACH mais pas dans les questions de discussion
@@ -305,11 +320,11 @@ export default function CoachPage() {
         }
 
         setAnsweredQuestions(answeredQuestions)
-        console.log(`✅ ${answeredQuestions.length} questions répondues (sans discussions actives)`)
+        
 
-      console.log('Questions disponibles:', availableQuestions.length)
-      console.log('Questions répondues:', answeredQuestions.length)
-      console.log('Questions discussions:', chatQuestions.length)
+      
+      
+      
 
     } catch (error) {
       console.error('Erreur récupération données:', error)
@@ -345,7 +360,7 @@ export default function CoachPage() {
 
       // If profile doesn't exist, create it
       if (error?.code === 'PGRST116' || (!data && !error)) {
-        console.log('Profil non trouvé, création en cours...')
+        
         const { error: insertError } = await supabase
           .from("profiles")
           .insert({
@@ -463,7 +478,7 @@ export default function CoachPage() {
 
   async function fetchConversationMessages(conversationId: number | string) {
     try {
-      console.log('👨‍🏫 Coach récupération messages conversation:', conversationId)
+      
       setLoadingMessages(true)
 
       // D'abord tester avec une requête plus simple pour voir si la table existe
@@ -473,13 +488,13 @@ export default function CoachPage() {
         .limit(1)
 
       if (testError) {
-        console.log('ℹ️ Pas de messages disponibles pour cette conversation')
+        
         setChatMessages([])
         setLoadingMessages(false)
         return
       }
 
-      console.log('✅ Table messages accessible')
+      
 
       // Maintenant récupérer les vrais messages avec les infos des expéditeurs
       const { data: messages, error } = await supabase
@@ -512,7 +527,7 @@ export default function CoachPage() {
           console.error('Détails erreur simplifiée:', JSON.stringify(simpleError, null, 2))
           setChatMessages([])
         } else {
-          console.log(`🏫 Coach: ${simpleMessages?.length || 0} messages récupérés pour conversation ${conversationId} (sans sender)`)
+          
           setChatMessages(simpleMessages || [])
         }
 
@@ -520,15 +535,25 @@ export default function CoachPage() {
         return
       }
 
-      console.log(`🏫 Coach: ${messages?.length || 0} messages récupérés pour conversation ${conversationId}`)
+      
+      console.log(`✅ MESSAGES CHARGÉS :`, messages?.length || 0, 'messages')
+      console.log(`📋 DETAILS DES MESSAGES:`, messages)
       setChatMessages(messages || [])
 
       // Charger les fichiers pour chaque message
+      console.log(`🔄 DÉBUT CHARGEMENT FICHIERS pour ${messages?.length || 0} messages`)
       if (messages && messages.length > 0) {
-        messages.forEach((message: any) => {
+        console.log(`📝 CONDITION REMPLIE - ENTREE DANS LA BOUCLE`)
+        messages.forEach((message: any, index: number) => {
+          console.log(`📝 Message ${index + 1}/${messages.length} - ID: ${message.id} - Type: ${typeof message.id}`)
+          console.log(`🚀 CALL LOAD MESSAGE FILES pour ${message.id}`)
           loadMessageFiles(message.id)
         })
+        console.log(`✅ BOUCLE FOREACH TERMINÉE`)
+      } else {
+        console.log(`❌ CONDITION NON REMPLIE - messages est invalide:`, messages)
       }
+      console.log(`🏁 FIN DU CHARGEMENT FICHIERS`)
 
     } catch (error) {
       console.error('💥 Erreur lors de la récupération des messages:', error)
@@ -544,7 +569,7 @@ export default function CoachPage() {
       const files = await getFilesForQuestion(questionId.toString())
       setQuestionFiles(files)
     } catch (error) {
-      console.log('Table attachments pas encore créée, fichiers ignorés')
+      
       setQuestionFiles([])
     }
   }
@@ -554,17 +579,46 @@ export default function CoachPage() {
       const files = await getFilesForAnswer(answerId)
       setAnswerFiles(prev => ({ ...prev, [answerId]: files }))
     } catch (error) {
-      console.log('Erreur chargement fichiers réponse:', error)
+      
       setAnswerFiles(prev => ({ ...prev, [answerId]: [] }))
     }
   }
 
   async function loadMessageFiles(messageId: string) {
     try {
+      console.log(`🎯 CHARGEMENT FICHIERS pour message ID: ${messageId}`)
+
+      // DEBUG : Vérifier d'abord ce qui existe dans la base pour ce message_id
+      const { data: debugAttachments, error: debugError } = await supabase
+        .from('attachments')
+        .select('*')
+        .eq('message_id', messageId)
+
+      if (debugError) {
+        console.log(`🔍 ERREUR REQUÊTE DEBUG pour message ${messageId}:`, debugError)
+      } else {
+        console.log(`🔍 REQUÊTE DEBUG - ATTACHMENTS TROUVÉS pour message ${messageId}:`, debugAttachments)
+      }
+
       const files = await getFilesForMessage(messageId)
-      setMessageFiles(prev => ({ ...prev, [messageId]: files }))
+      console.log(`📁 FICHIERS RÉCUPÉRÉS pour message ${messageId}:`, files, `Longueur: ${files.length}`)
+      console.log(`🔍 TYPE DE DONNÉES files:`, typeof files, Array.isArray(files))
+      console.log(`🔍 CONTENU files:`, JSON.stringify(files, null, 2))
+
+      setMessageFiles(prev => {
+        const newState = { ...prev, [messageId]: files }
+        console.log(`💾 ÉTAT MESSAGEFILES mis à jour:`, newState)
+        console.log(`🔍 TOTAL FICHIERS DANS messageFiles APRES MAJ:`, Object.keys(newState).length, 'messages avec fichiers')
+        console.log(`🔍 VÉRIFICATION messageFiles[${messageId}]:`, newState[messageId])
+
+        // 🔥 FORCE RE-RENDER du composant pour afficher les fichiers
+        setMessageFilesVersion(prev => prev + 1)
+
+        return newState
+      })
     } catch (error) {
-      console.log('Erreur chargement fichiers message:', error)
+      console.error(`❌ ERREUR RÉCUPÉRATION FICHIERS message ${messageId}:`, error)
+      console.error(`❌ DETAILS ERREUR:`, JSON.stringify(error, null, 2))
       setMessageFiles(prev => ({ ...prev, [messageId]: [] }))
     }
   }
@@ -580,7 +634,7 @@ export default function CoachPage() {
       const files = await getFilesForQuestion(conversation.questionId.toString())
       setConversationQuestionFiles((prev) => ({ ...prev, [conversationId]: files }))
     } catch (error) {
-      console.log('Erreur chargement fichiers question conversation:', error)
+      
       setConversationQuestionFiles((prev) => ({ ...prev, [conversationId]: [] }))
     }
   }
@@ -594,7 +648,7 @@ export default function CoachPage() {
       const files = await getFilesForAnswer(conversation.answers[0].id)
       setConversationAnswerFiles((prev) => ({ ...prev, [conversation.answers[0].id]: files }))
     } catch (error) {
-      console.log('Erreur chargement fichiers réponse conversation:', error)
+      
       const conversation = chatQuestions.find((c: any) => c.id === conversationId)
       if (conversation && conversation.answers && conversation.answers.length > 0) {
         setConversationAnswerFiles((prev) => ({ ...prev, [conversation.answers[0].id]: [] }))
@@ -607,7 +661,7 @@ export default function CoachPage() {
       const files = await getFilesForQuestion(questionId)
       setModalFiles(files)
     } catch (error) {
-      console.log('Table attachments pas encore créée, fichiers ignorés')
+      
       setModalFiles([])
     }
   }
@@ -713,6 +767,7 @@ export default function CoachPage() {
       expandedCategories={expandedCategories}
       onToggleCategory={toggleCategory}
       userData={userData}
+      isCoachPage={true}
     />
   )
 
@@ -782,36 +837,50 @@ export default function CoachPage() {
                     />
                   )}
 
-                  <ChatMessages
+                  <ConversationMessages
+                    key={`conversation-${messageFilesVersion}`}
                     messages={chatMessages}
                     loadingMessages={loadingMessages}
-                    userData={userData}
-                    conversation={question}
+                    currentUserId={userData?.id || ''}
+                    currentUserName={userData?.name || 'Coach'}
+                    expertName={question.profiles?.name || question.trainee_name || 'Demandeur'}
                     messageFiles={messageFiles}
                     isCoachPage={true}
                   />
                 </div>
               </div>
 
-              {/* Message Input avec logique d'alternance */}
+              {/* Message Input sans contraintes d'alternance */}
               <MessageInput
                 placeholder="Tapez votre message au demandeur..."
-                disabled={loadingMessages || chatMessages.length === 0 ? false : chatMessages[chatMessages.length - 1]?.sender_id === userData?.id}
-                disabledReason={chatMessages.length === 0 ? undefined : chatMessages[chatMessages.length - 1]?.sender_id === userData?.id ? "Vous avez déjà envoyé un message. Attendez la réponse du demandeur." : "Envoyez votre réponse au demandeur."}
-                onSendMessage={async (message: string) => {
+                disabled={loadingMessages}
+                disabledReason={undefined}
+                onSendMessage={async (message: string, files: File[]) => {
                   try {
                     // Envoyer le message dans cette conversation
-                    const { error } = await supabase
+                    const { data: messageData, error } = await supabase
                       .from('messages')
                       .insert({
                         chat_id: selectedItem.id,
                         sender_id: userData?.id,
                         content: message
                       })
+                      .select()
+                      .single()
 
                     if (error) {
                       console.error('Erreur envoi message:', error)
                       return
+                    }
+
+                    // Upload des fichiers si il y en a
+                    if (files.length > 0 && messageData) {
+                      try {
+                        await uploadFiles(files, undefined, undefined, messageData.id)
+                      } catch (uploadError) {
+                        console.error('Erreur upload fichiers message:', uploadError)
+                        // Ne pas échouer l'envoi du message si l'upload échoue
+                      }
                     }
 
                     // Recharger les messages

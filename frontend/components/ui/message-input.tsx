@@ -3,13 +3,14 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Send, Clock } from "lucide-react"
+import { Send, Clock, Paperclip } from "lucide-react"
+import { FileUpload } from "@/components/ui/file-upload"
 
 interface MessageInputProps {
   placeholder?: string
   disabled?: boolean
   disabledReason?: string
-  onSendMessage?: (message: string) => void
+  onSendMessage?: (message: string, files: File[]) => void
   className?: string
 }
 
@@ -21,12 +22,14 @@ export function MessageInput({
   className = ""
 }: MessageInputProps) {
   const [message, setMessage] = useState("")
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([])
 
   const handleSend = () => {
     const trimmedMessage = message.trim()
-    if (trimmedMessage && onSendMessage && !disabled) {
-      onSendMessage(trimmedMessage)
+    if ((trimmedMessage || attachedFiles.length > 0) && onSendMessage && !disabled) {
+      onSendMessage(trimmedMessage, attachedFiles)
       setMessage("")
+      setAttachedFiles([])
     }
   }
 
@@ -39,6 +42,15 @@ export function MessageInput({
   return (
     <div className={`border-t border-gray-200 px-6 py-4 bg-white ${className}`}>
       <div className="max-w-4xl mx-auto space-y-2">
+        {/* Upload de fichiers */}
+        {!disabled && (
+          <FileUpload
+            onFilesChange={setAttachedFiles}
+            maxFiles={3}
+            maxSize={5}
+          />
+        )}
+
         {/* Message d'attente */}
         {disabled && disabledReason && (
           <div className="flex items-center gap-2 text-sm text-orange-600 bg-orange-50 border border-orange-200 rounded-md px-3 py-2">
@@ -60,7 +72,7 @@ export function MessageInput({
           <Button
             className={`bg-blue-500 hover:bg-blue-600 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             size="icon"
-            disabled={disabled || !message.trim()}
+            disabled={disabled || (!message.trim() && attachedFiles.length === 0)}
             onClick={handleSend}
           >
             <Send className="w-4 h-4" />

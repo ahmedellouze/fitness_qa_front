@@ -25,24 +25,44 @@ export function useFileUpload() {
     answerId?: string,
     messageId?: string
   ): Promise<UploadedFile[]> => {
-    if (files.length === 0) return [];
+    console.log(`🔄 UPLOAD FILES DÉBUT:`, {
+      filesCount: files.length,
+      questionId,
+      answerId,
+      messageId
+    });
+
+    if (files.length === 0) {
+      console.log('⚠️ AUCUN FICHIER À UPLOADER - RETOUR []');
+      return [];
+    }
 
     setUploading(true);
     setProgress(0);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Utilisateur non authentifié');
+      if (!user) {
+        console.error('❌ UTILISATEUR NON AUTHENTIFIÉ');
+        throw new Error('Utilisateur non authentifié');
+      }
+
+      console.log(`👤 UTILISATEUR AUTHENTIFIÉ: ${user.id}`);
 
       const uploadedFiles: UploadedFile[] = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
+        console.log(`📁 TRAITEMENT FICHIER ${i+1}/${files.length}: ${file.name} (${file.size} octets)`);
+
         const fileExt = file.name.split('.').pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
         const filePath = `uploads/${user.id}/${fileName}`;
 
+        console.log(`🏗️ CHEMIN FICHIER: ${filePath}`);
+
         // Upload vers Supabase Storage
+        console.log(`☁️ UPLOAD VERS STORAGE...`);
         const { error: uploadError } = await supabase.storage
           .from('attachments')
           .upload(filePath, file, {
@@ -51,46 +71,57 @@ export function useFileUpload() {
           });
 
         if (uploadError) {
-          console.error('Erreur upload:', uploadError);
+          console.error('❌ ERREUR UPLOAD STORAGE:', uploadError);
           throw new Error(`Erreur lors de l'upload de ${file.name}`);
         }
+
+        console.log(`✅ UPLOAD STORAGE RÉUSSI`);
 
         // Obtenir l'URL publique
         const { data: { publicUrl } } = supabase.storage
           .from('attachments')
           .getPublicUrl(filePath);
 
+        console.log(`🔗 URL PUBLIQUE: ${publicUrl}`);
+
         // Sauvegarder les métadonnées en base
+        const metadata = {
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          path: filePath,
+          url: publicUrl,
+          uploaded_by: user.id,
+          question_id: questionId,
+          answer_id: answerId,
+          message_id: messageId
+        };
+
+        console.log(`💾 SAUVEGARDE MÉTADONNÉES EN BASE:`, metadata);
+
         const { data: fileData, error: dbError } = await supabase
           .from('attachments')
-          .insert({
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            path: filePath,
-            url: publicUrl,
-            uploaded_by: user.id,
-            question_id: questionId,
-            answer_id: answerId,
-            message_id: messageId
-          })
+          .insert(metadata)
           .select()
           .single();
 
         if (dbError) {
-          console.error('Erreur DB:', dbError);
+          console.error('❌ ERREUR DB:', dbError);
+          console.error('❌ DETAILS ERREUR DB:', JSON.stringify(dbError, null, 2));
           // Supprimer le fichier du storage si l'insertion DB échoue
           await supabase.storage.from('attachments').remove([filePath]);
           throw new Error(`Erreur lors de la sauvegarde des métadonnées de ${file.name}`);
         }
 
+        console.log(`✅ FICHIER SAUVEGARDÉ EN BASE:`, fileData);
         uploadedFiles.push(fileData);
         setProgress(((i + 1) / files.length) * 100);
       }
 
+      console.log(`🎉 UPLOAD TERMINÉ AVEC SUCCÈS: ${uploadedFiles.length} fichiers`);
       return uploadedFiles;
     } catch (error) {
-      console.error('Erreur upload files:', error);
+      console.error('💥 ERREUR UPLOAD GLOBALE:', error);
       throw error;
     } finally {
       setUploading(false);

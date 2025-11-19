@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { MessageCircle, Plus, X, ChevronDown, ChevronRight, Send, Menu, User, LogOut } from "lucide-react"
 import PageHeader from "@/components/PageHeader"
 import { ChatMessages } from "@/components/ui/chat-messages"
+import { ConversationMessages } from "@/components/ConversationMessages"
 import { SidebarMenu } from "@/components/SidebarMenu"
 import { MessageInput } from "@/components/ui/message-input"
 import { FileUpload } from "@/components/ui/file-upload"
@@ -57,9 +58,11 @@ export default function TraineePage() {
   // États pour les fichiers joints des questions et réponses dans les conversations
   const [conversationQuestionFiles, setConversationQuestionFiles] = useState<{ [conversationId: string]: UploadedFile[] }>({})
   const [conversationAnswerFiles, setConversationAnswerFiles] = useState<{ [answerId: string]: UploadedFile[] }>({})
+  const [messageFiles, setMessageFiles] = useState<{ [messageId: string]: UploadedFile[] }>({})
+  const [messageFilesVersion, setMessageFilesVersion] = useState(0) // 🔥 Force re-render
 
   const router = useRouter()
-  const { uploadFiles, uploading, getFilesForQuestion, getFilesForAnswer } = useFileUpload()
+  const { uploadFiles, uploading, getFilesForQuestion, getFilesForAnswer, getFilesForMessage } = useFileUpload()
 
   useEffect(() => {
     checkAccess()
@@ -69,12 +72,12 @@ export default function TraineePage() {
 
   async function checkAccess() {
     try {
-      console.log('🔐 Début de checkAccess')
+      
       const { data: { user: authUser } } = await supabase.auth.getUser()
-      console.log('👤 Utilisateur auth:', authUser ? authUser.email : 'NON TROUVÉ')
+      
 
       if (!authUser) {
-        console.log('📤 Redirection vers /login')
+        
         router.push('/login')
         return
       }
@@ -86,10 +89,10 @@ export default function TraineePage() {
         .single()
 
       // Check for profile
-      console.log('🔍 Récupération du profil...')
+      
       // If profile doesn't exist, create it
       if (error?.code === 'PGRST116' || (!data && !error)) {
-        console.log('🚀 Profil non trouvé, création en cours...')
+        
         const { error: insertError } = await supabase
           .from("profiles")
           .insert({
@@ -105,7 +108,7 @@ export default function TraineePage() {
           return
         }
 
-        console.log('✅ Profil créé avec succès')
+        
         // Set user data for newly created profile
         setUserData({
           id: authUser.id,
@@ -131,15 +134,15 @@ export default function TraineePage() {
         return
       }
 
-      console.log('✅ Profil trouvé, rôle:', data.role)
+      
       // Ensure role matches
       if (data.role !== 'requester') {
-        console.log('🚫 Rôle non autorisé, redirection vers /')
+        
         router.push('/')
         return
       }
 
-      console.log('🎉 Autorisation accordée!')
+      
       // Set user data for dynamic display
       setUserData({
         id: authUser.id,
@@ -150,7 +153,7 @@ export default function TraineePage() {
       setAuthorized(true)
 
       // Appel direct de fetchAllQuestions maintenant que l'authentification est complète
-      console.log('🚀 Appel direct de fetchAllQuestions depuis checkAccess')
+      
       await fetchAllQuestions()
     } catch (error) {
       console.error('Erreur vérification accès:', error)
@@ -310,7 +313,7 @@ export default function TraineePage() {
         .eq("id", answerId)
 
       if (updateAnswerError) {
-        console.log("Erreur mise à jour réponse:", updateAnswerError)
+        
         // Ne pas échouer si cette mise à jour échoue
       }
       */
@@ -360,7 +363,7 @@ export default function TraineePage() {
 
   async function fetchConversationMessages(conversationId: number | string) {
     try {
-      console.log('💬 Récupération messages conversation:', conversationId)
+      
       setLoadingMessages(true)
 
       // D'abord tester avec une requête plus simple pour voir si la table existe
@@ -370,13 +373,13 @@ export default function TraineePage() {
         .limit(1)
 
       if (testError) {
-        console.log('ℹ️ Pas de messages disponibles pour cette conversation')
+        
         setChatMessages([])
         setLoadingMessages(false)
         return
       }
 
-      console.log('✅ Table messages accessible')
+      
 
       // Maintenant récupérer les vrais messages avec les infos des expéditeurs
       const { data: messages, error } = await supabase
@@ -410,7 +413,7 @@ export default function TraineePage() {
           // Masquer l'erreur visuellement - l'utilisateur verra juste "aucun message"
           setChatMessages([])
         } else {
-          console.log(`📨 ${simpleMessages?.length || 0} messages récupérés (sans sender) pour conversation ${conversationId}`)
+          
           // Transformer pour ajouter sender par défaut
           const transformedMessages = simpleMessages?.map(msg => ({
             ...msg,
@@ -423,8 +426,31 @@ export default function TraineePage() {
         return
       }
 
-      console.log(`📨 ${messages?.length || 0} messages récupérés pour conversation ${conversationId}`)
+      
       setChatMessages(messages || [])
+
+      // 🔥 Charger les fichiers pour chaque message
+      console.log('🔄 DÉBUT CHARGEMENT FICHIERS pour', messages?.length, 'messages')
+      if (messages && messages.length > 0) {
+        messages.forEach(async (message: any) => {
+          console.log('📝 Message', message.id)
+          try {
+            const files = await getFilesForMessage(message.id)
+            console.log('📁 FICHIERS RÉCUPÉRÉS pour message', message.id, ':', files.length, 'Longueur:', files)
+            setMessageFiles((prev: any) => ({
+              ...prev,
+              [message.id]: files
+            }))
+          } catch (fileError) {
+            console.log('❌ Erreur chargement fichiers pour', message.id, fileError)
+            setMessageFiles((prev: any) => ({
+              ...prev,
+              [message.id]: []
+            }))
+          }
+        })
+      }
+      console.log('✅ FIN DU CHARGEMENT FICHIERS')
 
     } catch (error) {
       console.error('💥 Erreur lors de la récupération des messages:', error)
@@ -437,16 +463,16 @@ export default function TraineePage() {
 
   async function fetchAllQuestions() {
     try {
-      console.log('🔄 Début de fetchAllQuestions')
+      
       setAnsweredQuestionsLoading(true)
       const { data: { user: authUser } } = await supabase.auth.getUser()
 
       if (!authUser) {
-        console.log('❌ Aucun utilisateur auth trouvé')
+        
         return
       }
 
-      console.log('👤 Utilisateur trouvé:', authUser.id)
+      
 
       // Utiliser la même approche que coach.tsx mais adaptée pour l'utilisateur trainee
       const [questionsResult, conversationsResult, messagesResult, answersResult] = await Promise.all([
@@ -471,13 +497,6 @@ export default function TraineePage() {
         // Toutes les réponses aux questions de l'utilisateur
         supabase.from('answers').select('id, question_id, content, created_at, expert_id, rating, profiles:expert_id(name)').order('created_at', { ascending: false })
       ])
-
-      console.log('📊 Résultats des requêtes:', {
-        questions: questionsResult.data?.length || 0,
-        conversations: conversationsResult.data?.length || 0,
-        messages: messagesResult.data?.length || 0,
-        answers: answersResult.data?.length || 0
-      })
 
       if (questionsResult.error) {
         console.error('Erreur récupération questions:', questionsResult.error)
@@ -519,7 +538,7 @@ export default function TraineePage() {
       const chatConversations: any[] = []
       const waitingQuestions: any[] = []
 
-      console.log('🔍 Classification par statut...')
+      
 
       // D'abord, traiter toutes les questions pour les classer
       for (const question of allQuestions) {
@@ -532,7 +551,7 @@ export default function TraineePage() {
         // Questions en attente : aucune réponse du tout
         if (questionAnswers.length === 0) {
           waitingQuestions.push(question)
-          console.log(`⏳ → Question ${question.id} ajoutée aux EN ATTENTE (aucune réponse)`)
+          
         }
         // Pour les questions répondues : créer UNE entrée par réponse sans conversation active
         else {
@@ -555,7 +574,7 @@ export default function TraineePage() {
                 answers: [answer] // Seulement CETTE réponse
               }
               answeredQuestions.push(questionWithSingleAnswer)
-              console.log(`✅ → Réponse ${answer.id} (expert: ${answer.expert_id}) ajoutée aux RÉPOONUES`)
+              
             }
           }
         }
@@ -589,15 +608,9 @@ export default function TraineePage() {
             messageCount,
             created_at: question.created_at
           })
-          console.log(`💬 → Conversation ${conv.id} ajoutée aux DISCUSSIONS avec ${expertName} (${messageCount} messages)`)
+          
         })
       }
-
-      console.log('✅ Classification finale:', {
-        en_attente: waitingQuestions.length,
-        repondues: answeredQuestions.length,
-        discussions: chatConversations.length
-      })
 
       setAnsweredQuestions(answeredQuestions)
       setChatConversations(chatConversations)
@@ -618,12 +631,12 @@ export default function TraineePage() {
       const conversation = chatConversations.find((c: any) => c.id === conversationId)
       if (!conversation) return
 
-      console.log('🔍 Chargement fichiers question pour conversation:', conversationId, 'questionId:', conversation.questionId)
+      
       const files = await getFilesForQuestion(conversation.questionId.toString())
-      console.log('📁 Fichiers trouvés pour la question:', files)
+      
       setConversationQuestionFiles((prev) => ({ ...prev, [conversationId]: files }))
     } catch (error) {
-      console.log('❌ Erreur chargement fichiers question conversation:', error)
+      
       setConversationQuestionFiles((prev) => ({ ...prev, [conversationId]: [] }))
     }
   }
@@ -637,7 +650,7 @@ export default function TraineePage() {
       const files = await getFilesForAnswer(conversation.answers[0].id)
       setConversationAnswerFiles((prev) => ({ ...prev, [conversation.answers[0].id]: files }))
     } catch (error) {
-      console.log('Erreur chargement fichiers réponse conversation:', error)
+      
       const conversation = chatConversations.find((c: any) => c.id === conversationId)
       if (conversation && conversation.answers && conversation.answers.length > 0) {
         setConversationAnswerFiles((prev) => ({ ...prev, [conversation.answers[0].id]: [] }))
@@ -715,6 +728,7 @@ export default function TraineePage() {
       expandedCategories={expandedCategories}
       onToggleCategory={toggleCategory}
       userData={userData}
+      isCoachPage={false}
     />
   )
 
@@ -777,22 +791,24 @@ export default function TraineePage() {
                     />
                   )}
 
-                  <ChatMessages
+                  <ConversationMessages
                     messages={chatMessages}
                     loadingMessages={loadingMessages}
-                    userData={userData}
-                    conversation={conversation}
+                    currentUserId={userData?.id || ''}
+                    currentUserName={userData?.name || 'Vous'}
+                    expertName={conversation.answers?.[0]?.profiles?.name || 'Coach'}
+                    messageFiles={messageFiles}
                     isCoachPage={false}
                   />
                 </div>
               </div>
 
-              {/* Message Input avec logique d'alternance */}
+              {/* Message Input avec pièces jointes */}
               <MessageInput
                 placeholder="Tapez votre message au coach..."
-                disabled={loadingMessages || chatMessages.length === 0 ? false : chatMessages[chatMessages.length - 1]?.sender_id === userData?.id}
-                disabledReason={chatMessages.length === 0 ? undefined : chatMessages[chatMessages.length - 1]?.sender_id === userData?.id ? "Vous avez déjà envoyé un message. Attendez la réponse du coach." : "Envoyez votre message au coach."}
-                onSendMessage={async (message: string) => {
+                disabled={loadingMessages}
+                disabledReason={undefined}
+                onSendMessage={async (message: string, files: File[]) => {
                   try {
                     // Récupérer l'utilisateur authentifié pour avoir l'ID
                     const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -803,17 +819,29 @@ export default function TraineePage() {
                     }
 
                     // Envoyer le message dans cette conversation
-                    const { error } = await supabase
+                    const { data: messageData, error } = await supabase
                       .from('messages')
                       .insert({
                         chat_id: selectedItem.id,
                         sender_id: authUser.id,
                         content: message
                       })
+                      .select()
+                      .single()
 
                     if (error) {
                       console.error('Erreur envoi message:', error)
                       return
+                    }
+
+                    // Upload des fichiers si il y en a
+                    if (files.length > 0 && messageData) {
+                      try {
+                        await uploadFiles(files, undefined, undefined, messageData.id)
+                      } catch (uploadError) {
+                        console.error('Erreur upload fichiers message:', uploadError)
+                        // Ne pas échouer l'envoi du message si l'upload échoue
+                      }
                     }
 
                     // Recharger les messages

@@ -16,13 +16,6 @@ class EmailServiceImpl implements EmailService {
       // Import supabase client
       const { supabase } = await import('./supabaseClient');
 
-      console.log('📧 Sending email via Supabase Edge Function:', {
-        to: options.to,
-        subject: options.subject,
-        html: options.html.substring(0, 100) + '...',
-        text: options.text,
-      });
-
       // Call Supabase Edge Function
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: options
@@ -33,7 +26,7 @@ class EmailServiceImpl implements EmailService {
         return false;
       }
 
-      console.log('📧 Email sent successfully:', data);
+      
       return data?.success || false;
     } catch (error) {
       console.error('Error sending email:', error);
@@ -58,7 +51,7 @@ class EmailServiceImpl implements EmailService {
         return false;
       }
 
-      console.log(`📧 Found ${admins.length} admin user(s) in database`);
+      
 
       // For development/local environment, we'll use a simplified approach
       // In production, you might want to store admin emails in a separate table
@@ -71,7 +64,7 @@ class EmailServiceImpl implements EmailService {
 
       if (isLocal && !isProduction) {
         // In local development, use a test admin email
-        console.log('📧 Local development detected - using test admin email');
+        
         const testAdminEmail = 'admin@local.test'; // You can change this
 
         const emailOptions: EmailOptions = {
@@ -95,7 +88,7 @@ class EmailServiceImpl implements EmailService {
 
         if (userError || !adminUsers) {
           console.error('Error fetching admin user details:', userError);
-          console.log('💡 Tip: In local development, admin APIs might not work. Using fallback approach.');
+          
           return false;
         }
 
@@ -110,7 +103,7 @@ class EmailServiceImpl implements EmailService {
           return false;
         }
 
-        console.log(`📧 Sending admin notification to ${adminEmails.length} admin(s):`, adminEmails);
+        
 
         // Send email to all admins at once
         const emailOptions: EmailOptions = {
@@ -124,7 +117,7 @@ class EmailServiceImpl implements EmailService {
 
       } catch (adminApiError) {
         console.error('Admin API error:', adminApiError);
-        console.log('💡 This is normal in local development. Admin APIs require special setup.');
+        
         return false;
       }
 
