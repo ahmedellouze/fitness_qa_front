@@ -94,6 +94,35 @@ export default function CoachPage() {
     }
   }, [selectedItem, authorized])
 
+  // ✨ POLLING AUTOMATIQUE DES MESSAGES chaque 30 secondes
+  useEffect(() => {
+    if (!selectedItem || !authorized) return
+
+    // Vérifier si c'est une conversation avec messages
+    const chatQuestion = chatQuestions.find((q) => q.id === selectedItem.id)
+    if (!chatQuestion) return
+
+    console.log(`🔄 [COACH] Démarrage polling messages every 30s pour conversation ${selectedItem.id}`)
+
+    // Premier fetch immédiat déjà fait dans le useEffect précédent
+
+    // Polling automatique toutes les 30 secondes
+    const intervalId = setInterval(async () => {
+      try {
+        console.log(`🔄 [COACH] Rafraîchissement automatique messages conversation ${selectedItem.id}`)
+        await fetchConversationMessages(selectedItem.id)
+      } catch (error) {
+        console.error('❌ [COACH] Erreur lors du polling automatique:', error)
+      }
+    }, 30000) // 30 secondes
+
+    // Cleanup: arrêter le polling quand on change de conversation ou quitte la page
+    return () => {
+      console.log(`🛑 [COACH] Arrêt polling messages pour conversation ${selectedItem.id}`)
+      clearInterval(intervalId)
+    }
+  }, [selectedItem, authorized, chatQuestions])
+
   // ✅ NOUVEL APPROCHE : Utiliser jointure SQL optimisée comme proposée
   async function fetchAvailableQuestions() {
     setQuestionsLoading(true)
