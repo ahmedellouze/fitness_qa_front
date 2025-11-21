@@ -4,6 +4,7 @@
 "use client"
 
 import { FileAttachments } from "@/components/FileAttachments"
+import { MarkAsReadButton } from "@/components/MarkAsReadButton"
 import { UploadedFile } from "@/lib/useFileUpload"
 
 interface Message {
@@ -12,6 +13,7 @@ interface Message {
   created_at: string
   sender_id: string
   chat_id: string
+  is_read_by_expert?: boolean
   profiles?: {
     name?: string
   }
@@ -36,6 +38,9 @@ interface ConversationMessagesProps {
 
   // Si visibles sur la page coach ou trainee
   isCoachPage?: boolean
+
+  // Callback pour marquer un message comme lu (pour trainee)
+  onMarkMessageAsRead?: (messageId: string) => void
 }
 
 export function ConversationMessages({
@@ -45,8 +50,13 @@ export function ConversationMessages({
   currentUserName,
   expertName,
   messageFiles = {},
-  isCoachPage = false
-}: ConversationMessagesProps) {
+  isCoachPage = false,
+  newMessageIds = new Set<string>(),
+  onMarkMessageAsRead
+}: ConversationMessagesProps & { newMessageIds?: Set<string> }) {
+
+  // 📝 LOG INDICATEUR NOUVEAUX MESSAGES
+  console.log(`🔔 [INDICATEUR] ${newMessageIds.size} messages marqués comme nouveaux`, Array.from(newMessageIds))
   console.log('🗨️ ConversationMessages rendu avec:', {
     messageCount: messages.length,
     messageFilesCount: Object.keys(messageFiles).length,
@@ -95,13 +105,19 @@ export function ConversationMessages({
           // Déterminer le nom de l'expéditeur
           const senderName = isFromCurrentUser ? currentUserName : expertName
 
+          // Vérifier si c'est un nouveau message
+          const isNewMessage = newMessageIds.has(message.id)
+
+          // Vérifier le statut de lecture (pour les messages du demandeur vus par l'expert)
+          const isUnreadByExpert = isCoachPage && !isFromCurrentUser && message.is_read_by_expert === false
+
           // Déterminer les couleurs et alignement
           const isExpert = !isFromCurrentUser
           const avatarBg = isExpert ? "bg-blue-600" : "bg-green-600"
           const avatarBorder = isExpert ? "border-blue-400" : "border-green-400"
           const bubbleBg = isExpert
-            ? "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-400"
-            : "bg-gradient-to-br from-green-100 to-green-200 text-gray-900 border-green-300"
+            ? `bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-400 ${isNewMessage || isUnreadByExpert ? 'ring-2 ring-yellow-400' : ''}`
+            : `bg-gradient-to-br from-green-100 to-green-200 text-gray-900 border-green-300 ${isNewMessage ? 'ring-2 ring-yellow-400' : ''}`
           const textColor = isExpert ? "text-white" : "text-gray-900"
           const nameColor = isExpert ? "text-blue-100" : "text-green-800"
           const timeColor = isExpert ? "text-blue-200" : "text-green-700"
@@ -124,8 +140,9 @@ export function ConversationMessages({
                   }`}
                 >
                   {/* Nom de l'expéditeur */}
-                  <div className={`text-sm font-semibold mb-2 ${nameColor}`}>
+                  <div className={`text-sm font-semibold mb-2 flex items-center gap-2 ${nameColor}`}>
                     {senderName || (isExpert ? 'Coach' : 'Vous')}
+                    {(isNewMessage || isUnreadByExpert) && <span className="text-yellow-400 text-xs font-bold ml-2">Nouveau</span>}
                   </div>
 
                   {/* Contenu du message */}
@@ -142,6 +159,19 @@ export function ConversationMessages({
                       month: '2-digit'
                     })}
                   </p>
+
+                  {/* Bouton Marquer comme lu pour les messages nouveaux (trainee seulement) */}
+                  {isNewMessage && onMarkMessageAsRead && (
+                    <div className="mt-2">
+                      <MarkAsReadButton
+                        type="single"
+                        onMarkAsRead={() => onMarkMessageAsRead(message.id)}
+                        size="sm"
+                        variant="default"
+                        className="text-xs"
+                      />
+                    </div>
+                  )}
 
                   {/* Pièces jointes du message - en bas du message */}
                   {messageFiles[message.id] && messageFiles[message.id].length > 0 && (
