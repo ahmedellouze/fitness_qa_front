@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { FirstQuestionAnswer } from "@/components/FirstQuestionAnswer"
 import { MarkAsReadButton } from "@/components/MarkAsReadButton"
 import { useRouter } from "next/navigation"
