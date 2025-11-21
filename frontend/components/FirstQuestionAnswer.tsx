@@ -45,6 +45,9 @@ interface FirstQuestionAnswerProps {
 
   // Si affiché sur la page coach ou trainee
   isCoachPage?: boolean
+
+  // Pour maintenir la compatibilité avec les autres utilisations
+  newMessageIds?: Set<string>
 }
 
 export function FirstQuestionAnswer({

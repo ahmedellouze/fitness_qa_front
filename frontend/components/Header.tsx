@@ -112,8 +112,8 @@ export default function Header() {
     }
   }
 
-  // Ne pas afficher le header sur les pages login et auth
-  if (pathname === '/login' || pathname === '/auth') {
+  // Ne pas afficher le header sur les pages login, auth, coach, trainee et profile
+  if (pathname === '/login' || pathname === '/auth' || pathname === '/coach' || pathname === '/trainee' || pathname === '/profile') {
     return null;
   }
 

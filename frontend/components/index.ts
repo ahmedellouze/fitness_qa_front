@@ -1,0 +1,11 @@
+// Export de tous les composants principaux
+export { ConversationMessages } from './ConversationMessages'
+export { DiscussionItem } from './DiscussionItem'
+export { FileAttachments } from './FileAttachments'
+export { FirstQuestionAnswer } from './FirstQuestionAnswer'
+export { default as Footer } from './Footer'
+export { default as Header } from './Header'
+export { MarkAsReadButton } from './MarkAsReadButton'
+export { default as PageHeader } from './PageHeader'
+export { SidebarMenu } from './SidebarMenu'
+export { default as UserMenu } from './UserMenu'

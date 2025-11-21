@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { User, LogOut, Menu, ArrowLeft, Plus } from "lucide-react"
+import UserMenu from "@/components/UserMenu"
 
 interface PageHeaderProps {
   sidebarOpen: boolean
@@ -61,12 +62,7 @@ export default function PageHeader({
               Nouvelle Question
             </Button>
           )}
-          {userData && (
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <User className="w-4 h-4" />
-              <span>{userData.name || 'User'}</span>
-            </div>
-          )}
+          <UserMenu userData={userData} />
           <Button variant="ghost" size="icon" onClick={onLogout}>
             <LogOut className="w-4 h-4" />
           </Button>

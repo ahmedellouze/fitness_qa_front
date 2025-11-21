@@ -61,14 +61,190 @@ export default function TraineePage() {
   const [messageFiles, setMessageFiles] = useState<{ [messageId: string]: UploadedFile[] }>({})
   const [messageFilesVersion, setMessageFilesVersion] = useState(0) // 🔥 Force re-render
 
+  // [NOUVEAU] Indicateur de nouveaux messages
+  const [newMessageIds, setNewMessageIds] = useState<Set<string>>(new Set())
+
   const router = useRouter()
   const { uploadFiles, uploading, getFilesForQuestion, getFilesForAnswer, getFilesForMessage } = useFileUpload()
+
+  // Fonction pour marquer les messages comme lus (marquage automatique pour trainee)
+  async function markMessagesAsRead(messageIds: string[]) {
+    if (!messageIds.length) return
+
+    try {
+      console.log(`📖 Marquage automatique de ${messageIds.length} messages comme lus:`, messageIds)
+
+      // Pour les trainees, marquer comme lus dans is_read_by_trainee
+      const { error } = await supabase
+        .from('messages')
+        .update({ is_read_by_trainee: true })
+        .in('id', messageIds)
+
+      if (error) {
+        console.error('❌ Erreur lors du marquage automatique des messages comme lus:', error)
+        return
+      }
+
+      // Mettre à jour le state local
+      setChatMessages(prev => prev.map(msg =>
+        messageIds.includes(msg.id) ? { ...msg, is_read_by_trainee: true } : msg
+      ))
+
+      // Supprimer les indicateurs de nouveaux messages
+      setNewMessageIds(prev => {
+        const newSet = new Set(prev)
+        messageIds.forEach(id => newSet.delete(id))
+        return newSet
+      })
+
+      console.log(`✅ ${messageIds.length} messages marqués comme lus automatiquement avec succès`)
+    } catch (error) {
+      console.error('❌ Erreur lors du marquage automatique des messages comme lus:', error)
+    }
+  }
+
+  // 📖 MARQUAGE CONDITIONNEL DES MESSAGES COMME LUS
+  // Après clic utilisateur + délai de 2 secondes
+  const [conversationClicked, setConversationClicked] = useState(false)
+
+  useEffect(() => {
+    if (!userData || !chatMessages.length) {
+      console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
+      return
+    }
+
+    console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
+
+    // Identifier les messages non lus qui viennent de l'expert (pas du demandeur)
+    const unreadMessagesFromExpert = chatMessages.filter(msg => {
+      const isUnread = !msg.is_read_by_expert
+      const isFromExpert = msg.sender_id !== userData.id
+      console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromExpert=${isFromExpert}`)
+      return isUnread && isFromExpert
+    })
+
+    console.log(`📖 [AUTO-READ] ${unreadMessagesFromExpert.length} messages non lus trouvés`)
+
+    if (unreadMessagesFromExpert.length > 0) {
+      const messageIds = unreadMessagesFromExpert.map(msg => msg.id)
+      console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
+
+      // Marquer comme lus seulement après que l'utilisateur ait cliqué dans la conversation
+      const timeoutId = setTimeout(() => {
+        if (conversationClicked) {
+          console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
+          markMessagesAsRead(messageIds)
+        } else {
+          console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
+        }
+      }, 2000) // 2 secondes après le clic
+
+      return () => clearTimeout(timeoutId)
+    } else {
+      console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
+    }
+  }, [chatMessages, userData, conversationClicked])
+
+  // Détecter le clic utilisateur dans la zone de chat
+  const handleChatClick = () => {
+    console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
+    setConversationClicked(true)
+  }
+
+  // Fonction pour marquer manuellement tous les messages comme lus (pour trainee)
+  const markAllMessagesAsRead = async () => {
+    if (!userData || !chatMessages.length) return
+
+    // Identifier les messages non lus qui viennent de l'expert
+    const unreadMessagesFromExpert = chatMessages.filter(msg =>
+      !msg.is_read_by_trainee && msg.sender_id !== userData.id
+    )
+
+    if (unreadMessagesFromExpert.length > 0) {
+      const messageIds = unreadMessagesFromExpert.map(msg => msg.id)
+      await markMessagesAsRead(messageIds)
+    }
+  }
+
+  // Fonction pour marquer un message spécifique comme lu (pour trainee)
+  const markSingleMessageAsRead = async (messageId: string) => {
+    console.log(`[TRAINEE] Marquage du message ${messageId} comme lu`)
+
+    try {
+      // Mettre à jour la base de données
+      const { error } = await supabase
+        .from('messages')
+        .update({ is_read_by_trainee: true })
+        .eq('id', messageId)
+
+      if (error) {
+        console.error('❌ Erreur lors du marquage du message comme lu:', error)
+        return
+      }
+
+      console.log(`✅ Message ${messageId} marqué comme lu avec succès`)
+
+      // Supprimer ce message des nouveaux messages locaux
+      setNewMessageIds(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(messageId)
+        console.log(`[TRAINEE] Messages restants: ${newSet.size}`)
+        return newSet
+      })
+
+      // Mettre à jour le state local des messages
+      setChatMessages(prevMessages =>
+        prevMessages.map(msg =>
+          msg.id === messageId
+            ? { ...msg, is_read_by_trainee: true }
+            : msg
+        )
+      )
+
+    } catch (error) {
+      console.error('❌ Erreur lors du marquage du message comme lu:', error)
+    }
+  }
 
   useEffect(() => {
     checkAccess()
   }, [])
 
+  // ✨ POLLING AUTOMATIQUE DES MESSAGES chaque 30 secondes
+  useEffect(() => {
+    if (!selectedItem || !authorized) return
 
+    // Vérifier si c'est une conversation avec messages
+    const chatQuestion = chatConversations.find((q) => q.id === selectedItem.id)
+    if (!chatQuestion) return
+
+    console.log(`🔄 [TRAINEE] Démarrage polling messages every 30s pour conversation ${selectedItem.id}`)
+
+    // Premier fetch immédiat déjà fait dans le useEffect précédent
+
+    // Polling automatique toutes les 30 secondes
+    const intervalId = setInterval(async () => {
+      try {
+        console.log(`🔄 [TRAINEE] Rafraîchissement automatique messages conversation ${selectedItem.id}`)
+        await fetchConversationMessages(selectedItem.id)
+      } catch (error) {
+        console.error('❌ [TRAINEE] Erreur lors du polling automatique:', error)
+      }
+    }, 30000) // 30 secondes
+
+    // Cleanup: arrêter le polling quand on change de conversation ou quitte la page
+    return () => {
+      console.log(`🛑 [TRAINEE] Arrêt polling messages pour conversation ${selectedItem.id}`)
+      clearInterval(intervalId)
+    }
+  }, [selectedItem, authorized, chatConversations])
+
+  // Hook pour réinitialiser l'état de clic quand on change de conversation
+  useEffect(() => {
+    if (selectedItem && selectedItem.type === 'conversation') {
+      setConversationClicked(false)
+    }
+  }, [selectedItem])
 
   async function checkAccess() {
     try {
@@ -390,10 +566,12 @@ export default function TraineePage() {
           created_at,
           chat_id,
           sender_id,
+          is_read_by_expert,
+          is_read_by_trainee,
           profiles!messages_sender_id_fkey(name)  -- 🚀 Jointure pour récupérer le nom du sender
         `)
         .eq('chat_id', conversationId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
 
       if (error) {
         console.error('❌ Erreur récupération messages détaillés:', error)
@@ -427,6 +605,22 @@ export default function TraineePage() {
       }
 
       
+      // [NOUVEAU] CORRECTION : Détecter les vrais nouveaux messages pour le trainee
+      // Pour le trainee, un message est "nouveau" s'il vient de l'expert et n'a pas été marqué comme lu
+      const newMessages = (messages || []).filter((msg: any) => {
+        const isFromExpert = msg.sender_id !== userData?.id
+        const isNotReadByTrainee = !msg.is_read_by_trainee
+        return isFromExpert && isNotReadByTrainee
+      })
+
+      const newMessageIdsSet = new Set(newMessages.map((msg: any) => msg.id))
+
+      console.log(`[INDICATEUR] [INDICATEUR] ${newMessages.length} messages marqués comme nouveaux:`, Array.from(newMessageIdsSet))
+      console.log(`[INDICATEUR] Total messages chargés: ${messages?.length || 0}`)
+
+      // Mettre à jour le state des nouveaux messages
+      setNewMessageIds(newMessageIdsSet)
+
       setChatMessages(messages || [])
 
       // 🔥 Charger les fichiers pour chaque message
@@ -738,6 +932,8 @@ export default function TraineePage() {
       const conversation = chatConversations.find((c: any) => c.id === selectedItem.id)
       if (!conversation) return null
 
+      console.log(`[DEBUG] Rendering conversation chat interface for conversation ${selectedItem.id}`)
+
       return (
         <div className="min-h-screen bg-white">
           {renderSidebar()}
@@ -758,19 +954,26 @@ export default function TraineePage() {
             <div className="flex flex-col h-[calc(100vh-73px)]">
               {/* Chat Header - Avec l'expert/coach */}
               <div className="border-b border-gray-200 px-6 py-4 bg-gray-50">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                    {conversation.answers?.[0]?.profiles?.name?.charAt(0) || 'C'}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                      {conversation.answers?.[0]?.profiles?.name?.charAt(0) || 'C'}
+                    </div>
+                    <div>
+                      <h2 className="font-semibold text-gray-900">{conversation.answers?.[0]?.profiles?.name || 'Coach'}</h2>
+                      <p className="text-sm text-gray-500">{conversation.originalTitle}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-semibold text-gray-900">{conversation.answers?.[0]?.profiles?.name || 'Coach'}</h2>
-                    <p className="text-sm text-gray-500">{conversation.originalTitle}</p>
-                  </div>
+
+                  {/* Boutons de contrôle - supprimé car chaque message a son propre bouton */}
                 </div>
               </div>
 
               {/* Chat Content */}
-              <div className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50">
+              <div
+                className="flex-1 overflow-y-auto px-6 py-4 bg-gray-50"
+                onClick={handleChatClick}
+              >
                 <div className="max-w-4xl mx-auto space-y-4">
                   {/* Question et première réponse */}
                   {conversation.answers && conversation.answers.length > 0 && (
@@ -799,6 +1002,8 @@ export default function TraineePage() {
                     expertName={conversation.answers?.[0]?.profiles?.name || 'Coach'}
                     messageFiles={messageFiles}
                     isCoachPage={false}
+                    newMessageIds={newMessageIds}
+                    onMarkMessageAsRead={markSingleMessageAsRead}
                   />
                 </div>
               </div>
