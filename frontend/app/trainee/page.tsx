@@ -923,6 +923,7 @@ export default function TraineePage() {
       onToggleCategory={toggleCategory}
       userData={userData}
       isCoachPage={false}
+      showWaitingSection={true}
     />
   )
 

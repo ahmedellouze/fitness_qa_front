@@ -12,6 +12,7 @@ interface SidebarMenuProps {
   onToggleCategory: (category: "answered" | "chat" | "waiting") => void
   userData: { name: string } | null
   isCoachPage: boolean
+  showWaitingSection?: boolean
 }
 
 export function SidebarMenu({
@@ -24,7 +25,8 @@ export function SidebarMenu({
   expandedCategories,
   onToggleCategory,
   userData,
-  isCoachPage
+  isCoachPage,
+  showWaitingSection = false
 }: SidebarMenuProps) {
   const toggleCategory = (category: "answered" | "chat" | "waiting") => {
     onToggleCategory(category)
@@ -111,46 +113,49 @@ export function SidebarMenu({
           )}
         </div>
 
-        {/* Pending Questions */}
-        <div className="mb-4">
-          <button
-            onClick={() => toggleCategory("waiting")}
-            className="w-full flex items-center justify-between p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <span className="font-semibold text-sm text-gray-700">
-              En attente ({waitingQuestions.length})
-            </span>
-            {expandedCategories.waiting ? (
-              <ChevronDown className="w-4 h-4 text-gray-500" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-gray-500" />
+        {/* Pending Questions - Only show if showWaitingSection is true */}
+        {showWaitingSection && (
+          <div className="mb-4">
+            <button
+              onClick={() => toggleCategory("waiting")}
+              className="w-full flex items-center justify-between p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <span className="font-semibold text-sm text-gray-700">
+                En attente ({waitingQuestions.length})
+              </span>
+              {expandedCategories.waiting ? (
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-gray-500" />
+              )}
+            </button>
+            {expandedCategories.waiting && (
+              <div className="mt-2 space-y-1">
+                {waitingQuestions.map((q: any) => {
+                  return (
+                    <button
+                      key={q.id}
+                      onClick={() => onSelectQuestion(q.id)}
+                      className={`w-full text-left p-3 rounded-lg transition-colors ${
+                        selectedItem?.type === 'question' && selectedItem.id === q.id
+                          ? "bg-blue-100 border-l-4 border-blue-500"
+                          : "hover:bg-gray-100"
+                      }`}
+                    >
+                      <p className="text-sm font-medium text-gray-900 truncate">{q.title}</p>
+                      <div className="text-xs text-gray-500 mt-1 space-y-0.5">
+                        <p>Posé le : {q.created_at ? new Date(q.created_at).toLocaleDateString('fr-FR') : 'Date inconnue'}</p>
+                        <p>Par : "{q.profiles?.name || 'Utilisateur'}"</p>
+                        <p>Statut : En attente de réponse</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             )}
-          </button>
-          {expandedCategories.waiting && (
-            <div className="mt-2 space-y-1">
-              {waitingQuestions.map((q: any) => {
-                return (
-                  <button
-                    key={q.id}
-                    onClick={() => onSelectQuestion(q.id)}
-                    className={`w-full text-left p-3 rounded-lg transition-colors ${
-                      selectedItem?.type === 'question' && selectedItem.id === q.id
-                        ? "bg-blue-100 border-l-4 border-blue-500"
-                        : "hover:bg-gray-100"
-                    }`}
-                  >
-                    <p className="text-sm font-medium text-gray-900 truncate">{q.title}</p>
-                    <div className="text-xs text-gray-500 mt-1 space-y-0.5">
-                      <p>Posé le : {q.created_at ? new Date(q.created_at).toLocaleDateString('fr-FR') : 'Date inconnue'}</p>
-                      <p>Par : "{q.profiles?.name || 'Utilisateur'}"</p>
-                      <p>Statut : En attente de réponse</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+
       </div>
     </aside>
   )
