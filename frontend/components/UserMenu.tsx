@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { User, ChevronDown } from "lucide-react"
@@ -9,7 +9,7 @@ interface UserMenuProps {
   userData?: { name: string; email?: string; role?: string } | null
 }
 
-export default function UserMenu({ userData }: UserMenuProps) {
+function UserMenu({ userData }: UserMenuProps) {
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const router = useRouter()
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -89,3 +89,5 @@ export default function UserMenu({ userData }: UserMenuProps) {
     </div>
   )
 }
+
+export default React.memo(UserMenu)
