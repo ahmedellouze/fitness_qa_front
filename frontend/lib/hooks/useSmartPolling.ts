@@ -5,20 +5,30 @@ import { useEffect, useRef, useState } from 'react';
  *
  * @param interval - Intervalle de base en ms (ex: 30000 = 30s)
  * @param maxInterval - Intervalle max si inactif (ex: 120000 = 2min)
- * @param callback - Fonction à appeler périodiquement
- * @param enabled - Active/désactive le polling
+ * @param minInterval - Intervalle min si très actif (ex: 10000 = 10s)
+ * @param onPoll - Fonction à appeler à chaque poll
+ * @param enabled - Active/désactive le polling (défaut: true)
  */
-export function useSmartPolling(
-  interval: number,
-  maxInterval: number,
-  callback: () => void | Promise<void>,
-  enabled: boolean = true
-) {
+interface SmartPollingOptions {
+  interval: number;
+  maxInterval: number;
+  minInterval: number;
+  onPoll: () => Promise<void>;
+  enabled?: boolean;
+}
+
+export function useSmartPolling({
+  interval,
+  maxInterval,
+  minInterval,
+  onPoll,
+  enabled = true
+}: SmartPollingOptions) {
+  const [isActive, setIsActive] = useState(true);
   const [currentInterval, setCurrentInterval] = useState(interval);
-  const [activityLevel, setActivityLevel] = useState<'active' | 'normal' | 'inactive'>('normal');
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef(Date.now());
-  const activityTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isPollingRef = useRef(false);
 
   // Détecter l'activité utilisateur
   useEffect(() => {
@@ -26,114 +36,98 @@ export function useSmartPolling(
 
     const handleActivity = () => {
       lastActivityRef.current = Date.now();
-      setActivityLevel('active');
+      setIsActive(true);
 
-      // Après 10 secondes d'inactivité, passer en mode normal
-      if (activityTimeoutRef.current) {
-        clearTimeout(activityTimeoutRef.current);
+      // Réduire l'intervalle si l'utilisateur est actif
+      if (currentInterval > minInterval) {
+        setCurrentInterval(minInterval);
       }
-      activityTimeoutRef.current = setTimeout(() => {
-        setActivityLevel('normal');
-      }, 10000); // 10 secondes
     };
 
-    // Événements d'activité utilisateur
-    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+    // Événements indiquant que l'utilisateur est actif
+    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+
     events.forEach(event => {
-      document.addEventListener(event, handleActivity, { passive: true });
+      window.addEventListener(event, handleActivity);
     });
 
     return () => {
       events.forEach(event => {
-        document.removeEventListener(event, handleActivity);
+        window.removeEventListener(event, handleActivity);
       });
-      if (activityTimeoutRef.current) {
-        clearTimeout(activityTimeoutRef.current);
-      }
     };
-  }, [enabled]);
+  }, [enabled, currentInterval, minInterval]);
 
-  // Adapter l'intervalle selon l'activité
+  // Vérifier l'inactivité toutes les 10 secondes
   useEffect(() => {
     if (!enabled) return;
 
-    let newInterval: number;
+    const checkInactivity = setInterval(() => {
+      const timeSinceActivity = Date.now() - lastActivityRef.current;
 
-    switch (activityLevel) {
-      case 'active':
-        newInterval = Math.min(interval * 0.33, 10000); // Max 10s si actif
-        break;
-      case 'normal':
-        newInterval = interval; // Intervalle normal
-        break;
-      case 'inactive':
-        newInterval = maxInterval; // Intervalle max si inactif
-        break;
-      default:
-        newInterval = interval;
-    }
-
-    setCurrentInterval(newInterval);
-  }, [activityLevel, interval, maxInterval, enabled]);
-
-  // Passer en mode inactif après 2 minutes sans activité
-  useEffect(() => {
-    if (!enabled) return;
-
-    const checkInactivity = () => {
-      const timeSinceLastActivity = Date.now() - lastActivityRef.current;
-      if (timeSinceLastActivity > 120000) { // 2 minutes
-        setActivityLevel('inactive');
+      // Si inactif depuis plus de 2 minutes
+      if (timeSinceActivity > 120000) {
+        setIsActive(false);
+        setCurrentInterval(maxInterval);
       }
-    };
+      // Si inactif depuis 1 minute
+      else if (timeSinceActivity > 60000) {
+        setCurrentInterval(interval);
+      }
+      // Très actif
+      else if (timeSinceActivity < 30000) {
+        setCurrentInterval(minInterval);
+      }
+    }, 10000);
 
-    const inactivityCheck = setInterval(checkInactivity, 30000); // Vérifier chaque 30s
+    return () => clearInterval(checkInactivity);
+  }, [enabled, interval, maxInterval, minInterval]);
 
-    return () => clearInterval(inactivityCheck);
-  }, [enabled]);
-
-  // Gestion du polling
+  // Polling intelligent
   useEffect(() => {
-    if (!enabled || currentInterval <= 0) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+    if (!enabled) {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
       }
       return;
     }
 
-    // Démarrer le polling
-    intervalRef.current = setInterval(async () => {
+    const poll = async () => {
+      // Éviter les appels multiples simultanés
+      if (isPollingRef.current) {
+        console.log('⏭️ Polling déjà en cours, skip...');
+        timeoutRef.current = setTimeout(poll, currentInterval);
+        return;
+      }
+
+      isPollingRef.current = true;
+
       try {
-        await callback();
+        await onPoll();
       } catch (error) {
-        console.error('Erreur lors du polling:', error);
+        console.error('❌ Polling error:', error);
+      } finally {
+        isPollingRef.current = false;
       }
-    }, currentInterval);
+
+      // Planifier le prochain poll
+      timeoutRef.current = setTimeout(poll, currentInterval);
+    };
+
+    // Premier poll après un court délai
+    const initialTimeout = setTimeout(poll, 1000);
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      clearTimeout(initialTimeout);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
       }
     };
-  }, [currentInterval, callback, enabled]);
-
-  // Nettoyage
-  useEffect(() => {
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      if (activityTimeoutRef.current) {
-        clearTimeout(activityTimeoutRef.current);
-      }
-    };
-  }, []);
+  }, [enabled, currentInterval, onPoll]);
 
   return {
+    isActive,
     currentInterval,
-    activityLevel,
-    isActive: enabled && intervalRef.current !== null
+    intervalSeconds: Math.round(currentInterval / 1000)
   };
 }

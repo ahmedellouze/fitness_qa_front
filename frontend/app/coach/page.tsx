@@ -130,17 +130,18 @@ export default function CoachPage() {
 
   // ✨ NOUVEAU SYSTÈME DE POLLING OPTIMISÉ
   // Utilise les hooks intelligents pour adapter la fréquence selon l'activité utilisateur
-  const { isActive: isPollingActive, currentInterval, activityLevel } = useSmartPolling(
-    30000, // Intervalle de base: 30 secondes
-    120000, // Intervalle max: 2 minutes
-    async () => {
+  const { isActive: isPollingActive, intervalSeconds } = useSmartPolling({
+    interval: 30000,      // 30s par défaut
+    minInterval: 10000,   // 10s si très actif
+    maxInterval: 120000,  // 2min si inactif
+    enabled: !!(selectedItem?.type === 'conversation' && authorized),
+    onPoll: async () => {
       if (selectedItem?.type === 'conversation') {
         console.log(`🔄 [COACH] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
       }
-    },
-    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
-  )
+    }
+  })
 
   // Hook pour la visibilité de l'onglet (pause quand tab caché)
   const { isVisible } = useVisibilityPolling(
@@ -150,7 +151,7 @@ export default function CoachPage() {
         await fetchConversationMessages(selectedItem.id)
       }
     },
-    currentInterval, // Utilise l'intervalle adapté par le polling intelligent
+    intervalSeconds * 1000, // Convertir en ms pour le hook de visibilité
     !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
   )
 
@@ -949,7 +950,7 @@ export default function CoachPage() {
                   {/* Indicateur de polling optimisé */}
                   <PollingIndicatorCompact
                     isActive={isPollingActive && isVisible}
-                    intervalSeconds={Math.round(currentInterval / 1000)}
+                    intervalSeconds={intervalSeconds}
                   />
                 </div>
               </div>
