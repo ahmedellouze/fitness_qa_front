@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Hook de polling intelligent qui adapte la fréquence selon l'activité utilisateur
- *
+ * 
  * @param interval - Intervalle de base en ms (ex: 30000 = 30s)
  * @param maxInterval - Intervalle max si inactif (ex: 120000 = 2min)
  * @param minInterval - Intervalle min si très actif (ex: 10000 = 10s)
@@ -37,7 +37,7 @@ export function useSmartPolling({
     const handleActivity = () => {
       lastActivityRef.current = Date.now();
       setIsActive(true);
-
+      
       // Réduire l'intervalle si l'utilisateur est actif
       if (currentInterval > minInterval) {
         setCurrentInterval(minInterval);
@@ -46,7 +46,7 @@ export function useSmartPolling({
 
     // Événements indiquant que l'utilisateur est actif
     const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
-
+    
     events.forEach(event => {
       window.addEventListener(event, handleActivity);
     });
@@ -64,7 +64,7 @@ export function useSmartPolling({
 
     const checkInactivity = setInterval(() => {
       const timeSinceActivity = Date.now() - lastActivityRef.current;
-
+      
       // Si inactif depuis plus de 2 minutes
       if (timeSinceActivity > 120000) {
         setIsActive(false);
@@ -101,7 +101,7 @@ export function useSmartPolling({
       }
 
       isPollingRef.current = true;
-
+      
       try {
         await onPoll();
       } catch (error) {
@@ -109,7 +109,7 @@ export function useSmartPolling({
       } finally {
         isPollingRef.current = false;
       }
-
+      
       // Planifier le prochain poll
       timeoutRef.current = setTimeout(poll, currentInterval);
     };
@@ -125,8 +125,8 @@ export function useSmartPolling({
     };
   }, [enabled, currentInterval, onPoll]);
 
-  return {
-    isActive,
+  return { 
+    isActive, 
     currentInterval,
     intervalSeconds: Math.round(currentInterval / 1000)
   };

@@ -19,10 +19,12 @@ import { MessageInput } from "@/components/ui/message-input"
 import { FileUpload } from "@/components/ui/file-upload"
 import { useFileUpload, UploadedFile } from "@/lib/useFileUpload"
 import { FileAttachments } from "@/components/FileAttachments"
+
+
 // AJOUTER CES IMPORTS EN HAUT DU FICHIER
 import { useSmartPolling } from "@/lib/hooks/useSmartPolling"
-import { useVisibilityPolling } from "@/lib/hooks/useVisibilityPolling"
-import { PollingIndicatorCompact } from "@/components/polling/PollingIndicator"
+import { useVisibilityPolling, usePageVisibility } from "@/lib/hooks/useVisibilityPolling"
+import { PollingIndicator, PollingIndicatorCompact } from "@/components/polling/PollingIndicator"
 
 export default function TraineePage() {
   const [selectedItem, setSelectedItem] = useState<{ type: 'question' | 'conversation', id: number | string } | null>(null)
@@ -70,7 +72,9 @@ export default function TraineePage() {
 
   const router = useRouter()
   const { uploadFiles, uploading, getFilesForQuestion, getFilesForAnswer, getFilesForMessage } = useFileUpload()
-
+  // État pour contrôler le polling
+  const [pollingEnabled, setPollingEnabled] = useState(false)
+  const isPageVisible = usePageVisibility()
   // Fonction pour marquer les messages comme lus (marquage automatique pour trainee)
   async function markMessagesAsRead(messageIds: string[]) {
     if (!messageIds.length) return

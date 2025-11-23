@@ -13,13 +13,13 @@ interface PollingIndicatorProps {
 /**
  * Composant visuel qui indique l'état du polling
  */
-export function PollingIndicator({
-  isActive,
-  intervalSeconds,
+export function PollingIndicator({ 
+  isActive, 
+  intervalSeconds, 
   isVisible,
-  className = ""
+  className = "" 
 }: PollingIndicatorProps) {
-
+  
   // Déterminer la couleur selon l'état
   const getStatusColor = () => {
     if (!isVisible) return "bg-gray-500"
@@ -39,7 +39,7 @@ export function PollingIndicator({
         <div className={`w-2 h-2 rounded-full ${getStatusColor()} animate-pulse`} />
         <span>{getStatusText()}</span>
       </Badge>
-
+      
       <span className="text-gray-500 flex items-center gap-1">
         <RefreshCw className="w-3 h-3" />
         {intervalSeconds}s
@@ -51,12 +51,12 @@ export function PollingIndicator({
 /**
  * Version compacte pour les headers
  */
-export function PollingIndicatorCompact({
-  isActive,
-  intervalSeconds
-}: {
+export function PollingIndicatorCompact({ 
+  isActive, 
+  intervalSeconds 
+}: { 
   isActive: boolean
-  intervalSeconds: number
+  intervalSeconds: number 
 }) {
   return (
     <div className="flex items-center gap-1 text-xs text-gray-500">

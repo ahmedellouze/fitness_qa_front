@@ -207,13 +207,15 @@ export function useFileUpload() {
 
       if (error) {
         console.error('Erreur récupération fichiers:', error);
-        throw new Error('Erreur lors de la récupération des fichiers');
+        // Ne pas throw l'erreur, retourner un tableau vide pour éviter les crashes
+        return [];
       }
 
       return data || [];
     } catch (error) {
       console.error('Erreur get files:', error);
-      throw error;
+      // Ne pas throw l'erreur, retourner un tableau vide pour éviter les crashes
+      return [];
     }
   };
 
