@@ -29,6 +29,8 @@ export function useSmartPolling({
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef(Date.now());
   const isPollingRef = useRef(false);
+  const onPollRef = useRef(onPoll);
+  onPollRef.current = onPoll;
 
   // Détecter l'activité utilisateur
   useEffect(() => {
@@ -103,7 +105,7 @@ export function useSmartPolling({
       isPollingRef.current = true;
       
       try {
-        await onPoll();
+        await onPollRef.current();
       } catch (error) {
         console.error('❌ Polling error:', error);
       } finally {
@@ -123,7 +125,7 @@ export function useSmartPolling({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [enabled, currentInterval, onPoll]);
+  }, [enabled, currentInterval]);
 
   return { 
     isActive, 
