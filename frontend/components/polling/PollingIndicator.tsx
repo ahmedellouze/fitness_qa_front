@@ -12,50 +12,56 @@ interface PollingIndicatorProps {
 
 /**
  * Composant visuel qui indique l'état du polling
- * Affiche l'intervalle actuel et l'état d'activité
  */
 export function PollingIndicator({
   isActive,
   intervalSeconds,
   isVisible,
-  className = ''
+  className = ""
 }: PollingIndicatorProps) {
+
+  // Déterminer la couleur selon l'état
   const getStatusColor = () => {
     if (!isVisible) return "bg-gray-500"
-    if (!isActive) return "bg-red-500"
-    if (intervalSeconds <= 15) return "bg-green-500" // Actif
-    if (intervalSeconds <= 60) return "bg-blue-500" // Normal
-    return "bg-yellow-500" // Inactif
+    if (isActive) return "bg-green-500"
+    return "bg-yellow-500"
   }
 
   const getStatusText = () => {
-    if (!isVisible) return "Tab caché"
-    if (!isActive) return "Arrêté"
-    if (intervalSeconds <= 15) return "Actif"
-    if (intervalSeconds <= 60) return "Normal"
-    return "Éco"
-  }
-
-  const formatInterval = (seconds: number) => {
-    if (seconds >= 60) {
-      return `${Math.round(seconds / 60)}min`
-    }
-    return `${seconds}s`
+    if (!isVisible) return "Onglet inactif"
+    if (isActive) return "Actif"
+    return "Ralenti"
   }
 
   return (
-    <Badge
-      variant="secondary"
-      className={`${getStatusColor()} text-white flex items-center gap-1 text-xs ${className}`}
-    >
-      <RefreshCw
-        className={`w-3 h-3 ${isActive && isVisible ? 'animate-spin' : ''}`}
-      />
-      <span>
-        {getStatusText()} • {formatInterval(intervalSeconds)}
+    <div className={`flex items-center gap-2 text-xs ${className}`}>
+      <Badge variant="outline" className="flex items-center gap-1.5">
+        <div className={`w-2 h-2 rounded-full ${getStatusColor()} animate-pulse`} />
+        <span>{getStatusText()}</span>
+      </Badge>
+
+      <span className="text-gray-500 flex items-center gap-1">
+        <RefreshCw className="w-3 h-3" />
+        {intervalSeconds}s
       </span>
-    </Badge>
+    </div>
   )
 }
 
-export default PollingIndicator
+/**
+ * Version compacte pour les headers
+ */
+export function PollingIndicatorCompact({
+  isActive,
+  intervalSeconds
+}: {
+  isActive: boolean
+  intervalSeconds: number
+}) {
+  return (
+    <div className="flex items-center gap-1 text-xs text-gray-500">
+      <div className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-green-500' : 'bg-yellow-500'} animate-pulse`} />
+      <span>{intervalSeconds}s</span>
+    </div>
+  )
+}

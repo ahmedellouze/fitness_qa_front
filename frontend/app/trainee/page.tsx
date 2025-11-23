@@ -22,7 +22,7 @@ import { FileAttachments } from "@/components/FileAttachments"
 // AJOUTER CES IMPORTS EN HAUT DU FICHIER
 import { useSmartPolling } from "@/lib/hooks/useSmartPolling"
 import { useVisibilityPolling } from "@/lib/hooks/useVisibilityPolling"
-import { PollingIndicator } from "@/components/polling/PollingIndicator"
+import { PollingIndicatorCompact } from "@/components/polling/PollingIndicator"
 
 export default function TraineePage() {
   const [selectedItem, setSelectedItem] = useState<{ type: 'question' | 'conversation', id: number | string } | null>(null)
@@ -229,7 +229,7 @@ export default function TraineePage() {
   )
 
   // Hook pour la visibilité de l'onglet (pause quand tab caché)
-  const { isVisible, isActive: isVisibilityActive } = useVisibilityPolling(
+  const { isVisible } = useVisibilityPolling(
     async () => {
       if (selectedItem?.type === 'conversation') {
         console.log(`🔄 [TRAINEE] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
@@ -968,14 +968,10 @@ export default function TraineePage() {
                   </div>
 
                   {/* Indicateur de polling optimisé */}
-                  <div className="flex items-center gap-2">
-                    <PollingIndicator
-                      isActive={isPollingActive && isVisibilityActive}
-                      intervalSeconds={Math.round(currentInterval / 1000)}
-                      isVisible={isVisible}
-                      className="text-xs"
-                    />
-                  </div>
+                  <PollingIndicatorCompact
+                    isActive={isPollingActive && isVisible}
+                    intervalSeconds={Math.round(currentInterval / 1000)}
+                  />
                 </div>
               </div>
 
