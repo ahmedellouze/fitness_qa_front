@@ -599,22 +599,7 @@ export default function CoachPage() {
 
       setLoadingMessages(true)
 
-      // D'abord tester avec une requête plus simple pour voir si la table existe
-      const { data: testMessages, error: testError } = await supabase
-        .from('messages')
-        .select('id')
-        .limit(1)
-
-      if (testError) {
-        
-        setChatMessages([])
-        setLoadingMessages(false)
-        return
-      }
-
-      
-
-      // Maintenant récupérer les vrais messages avec les infos des expéditeurs
+      // Récupérer les messages avec les infos des expéditeurs
       const { data: messages, error } = await supabase
         .from('messages')
         .select(`
