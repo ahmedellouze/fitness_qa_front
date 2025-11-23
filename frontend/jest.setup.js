@@ -73,6 +73,16 @@ jest.mock('lucide-react', () => ({
   User: () => 'UserIcon',
   LogOut: () => 'LogOutIcon',
   CheckCircle: () => 'CheckCircleIcon',
+  RefreshCw: () => 'RefreshCwIcon',
+}))
+
+// Mock des composants UI shadcn/ui
+jest.mock('@/components/ui/badge', () => ({
+  Badge: ({ children, className, variant }) => (
+    <span className={`badge ${className}`} data-variant={variant}>
+      {children}
+    </span>
+  ),
 }))
 
 // Mock des hooks personnalisés
