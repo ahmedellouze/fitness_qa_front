@@ -25,15 +25,15 @@ export function useFileUpload() {
     answerId?: string,
     messageId?: string
   ): Promise<UploadedFile[]> => {
-    console.log(`🔄 UPLOAD FILES DÉBUT:`, {
-      filesCount: files.length,
-      questionId,
-      answerId,
-      messageId
-    });
+    //console.log(`🔄 UPLOAD FILES DÉBUT:`, {
+      //filesCount: files.length,
+      //questionId,
+      //answerId,
+      //messageId
+    //});
 
     if (files.length === 0) {
-      console.log('⚠️ AUCUN FICHIER À UPLOADER - RETOUR []');
+      //console.log('⚠️ AUCUN FICHIER À UPLOADER - RETOUR []');
       return [];
     }
 
@@ -47,22 +47,22 @@ export function useFileUpload() {
         throw new Error('Utilisateur non authentifié');
       }
 
-      console.log(`👤 UTILISATEUR AUTHENTIFIÉ: ${user.id}`);
+      //console.log(`👤 UTILISATEUR AUTHENTIFIÉ: ${user.id}`);
 
       const uploadedFiles: UploadedFile[] = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        console.log(`📁 TRAITEMENT FICHIER ${i+1}/${files.length}: ${file.name} (${file.size} octets)`);
+        //console.log(`📁 TRAITEMENT FICHIER ${i+1}/${files.length}: ${file.name} (${file.size} octets)`);
 
         const fileExt = file.name.split('.').pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
         const filePath = `uploads/${user.id}/${fileName}`;
 
-        console.log(`🏗️ CHEMIN FICHIER: ${filePath}`);
+        //console.log(`🏗️ CHEMIN FICHIER: ${filePath}`);
 
         // Upload vers Supabase Storage
-        console.log(`☁️ UPLOAD VERS STORAGE...`);
+        //console.log(`☁️ UPLOAD VERS STORAGE...`);
         const { error: uploadError } = await supabase.storage
           .from('attachments')
           .upload(filePath, file, {
@@ -71,18 +71,18 @@ export function useFileUpload() {
           });
 
         if (uploadError) {
-          console.error('❌ ERREUR UPLOAD STORAGE:', uploadError);
+          //console.error('❌ ERREUR UPLOAD STORAGE:', uploadError);
           throw new Error(`Erreur lors de l'upload de ${file.name}`);
         }
 
-        console.log(`✅ UPLOAD STORAGE RÉUSSI`);
+        //console.log(`✅ UPLOAD STORAGE RÉUSSI`);
 
         // Obtenir l'URL publique
         const { data: { publicUrl } } = supabase.storage
           .from('attachments')
           .getPublicUrl(filePath);
 
-        console.log(`🔗 URL PUBLIQUE: ${publicUrl}`);
+        //console.log(`🔗 URL PUBLIQUE: ${publicUrl}`);
 
         // Sauvegarder les métadonnées en base
         const metadata = {
@@ -97,7 +97,7 @@ export function useFileUpload() {
           message_id: messageId
         };
 
-        console.log(`💾 SAUVEGARDE MÉTADONNÉES EN BASE:`, metadata);
+        //console.log(`💾 SAUVEGARDE MÉTADONNÉES EN BASE:`, metadata);
 
         const { data: fileData, error: dbError } = await supabase
           .from('attachments')
@@ -113,12 +113,12 @@ export function useFileUpload() {
           throw new Error(`Erreur lors de la sauvegarde des métadonnées de ${file.name}`);
         }
 
-        console.log(`✅ FICHIER SAUVEGARDÉ EN BASE:`, fileData);
+        //console.log(`✅ FICHIER SAUVEGARDÉ EN BASE:`, fileData);
         uploadedFiles.push(fileData);
         setProgress(((i + 1) / files.length) * 100);
       }
 
-      console.log(`🎉 UPLOAD TERMINÉ AVEC SUCCÈS: ${uploadedFiles.length} fichiers`);
+      //console.log(`🎉 UPLOAD TERMINÉ AVEC SUCCÈS: ${uploadedFiles.length} fichiers`);
       return uploadedFiles;
     } catch (error) {
       console.error('💥 ERREUR UPLOAD GLOBALE:', error);
@@ -207,13 +207,15 @@ export function useFileUpload() {
 
       if (error) {
         console.error('Erreur récupération fichiers:', error);
-        throw new Error('Erreur lors de la récupération des fichiers');
+        // Ne pas throw l'erreur, retourner un tableau vide pour éviter les crashes
+        return [];
       }
 
       return data || [];
     } catch (error) {
       console.error('Erreur get files:', error);
-      throw error;
+      // Ne pas throw l'erreur, retourner un tableau vide pour éviter les crashes
+      return [];
     }
   };
 

@@ -17,6 +17,10 @@ import { FileAttachments } from "@/components/FileAttachments"
 import { useFileUpload, UploadedFile } from "@/lib/useFileUpload"
 import { MessageInput } from "@/components/ui/message-input"
 import { FileUpload } from "@/components/ui/file-upload"
+// AJOUTER CES IMPORTS EN HAUT DU FICHIER
+import { useSmartPolling } from "@/lib/hooks/useSmartPolling"
+import { useVisibilityPolling } from "@/lib/hooks/useVisibilityPolling"
+import { PollingIndicatorCompact } from "@/components/polling/PollingIndicator"
 
 export default function CoachPage() {
    const [selectedItem, setSelectedItem] = useState<{ type: 'question' | 'conversation', id: number | string } | null>(null)
@@ -79,7 +83,7 @@ export default function CoachPage() {
         return newSet
       })
 
-      console.log(`✅ Message ${messageId} marqué comme lu`)
+      // console.log(`✅ Message ${messageId} marqué comme lu`)
     } catch (error) {
       console.error('Erreur lors du marquage du message comme lu:', error)
     }
@@ -109,12 +113,12 @@ export default function CoachPage() {
         question = chatQuestions.find((q) => q.id === selectedItem.id)
       }
 
-      // Charger les fichiers des réponses
-      if (question?.answers && question.answers.length > 0) {
-        question.answers.forEach((answer: any) => {
-          loadAnswerFiles(answer.id)
-        })
-      }
+      // Charger les fichiers des réponses (plus nécessaire car inclus dans la jointure SQL)
+      // if (question?.answers && question.answers.length > 0) {
+      //   question.answers.forEach((answer: any) => {
+      //     loadAnswerFiles(answer.id)
+      //   })
+      // }
 
       // Pour les questions de chat, récupérer aussi les messages
       const chatQuestion = chatQuestions.find((q) => q.id === selectedItem.id)
@@ -124,73 +128,71 @@ export default function CoachPage() {
     }
   }, [selectedItem, authorized])
 
-  // ✨ POLLING AUTOMATIQUE DES MESSAGES chaque 30 secondes
-  useEffect(() => {
-    if (!selectedItem || !authorized) return
-
-    // Vérifier si c'est une conversation avec messages
-    const chatQuestion = chatQuestions.find((q) => q.id === selectedItem.id)
-    if (!chatQuestion) return
-
-    console.log(`🔄 [COACH] Démarrage polling messages every 30s pour conversation ${selectedItem.id}`)
-
-    // Premier fetch immédiat déjà fait dans le useEffect précédent
-
-    // Polling automatique toutes les 30 secondes
-    const intervalId = setInterval(async () => {
-      try {
-        console.log(`🔄 [COACH] Rafraîchissement automatique messages conversation ${selectedItem.id}`)
+  // ✨ NOUVEAU SYSTÈME DE POLLING OPTIMISÉ
+  // Utilise les hooks intelligents pour adapter la fréquence selon l'activité utilisateur
+  const { isActive: isPollingActive, intervalSeconds } = useSmartPolling({
+    interval: 30000,      // 30s par défaut
+    minInterval: 30000,   // 30s minimum (même intervalle)
+    maxInterval: 120000,  // 2min si inactif
+    enabled: !!(selectedItem?.type === 'conversation' && authorized),
+    onPoll: async () => {
+      if (selectedItem?.type === 'conversation') {
+        // console.log(`🔄 [COACH] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
-      } catch (error) {
-        console.error('❌ [COACH] Erreur lors du polling automatique:', error)
       }
-    }, 30000) // 30 secondes
-
-    // Cleanup: arrêter le polling quand on change de conversation ou quitte la page
-    return () => {
-      console.log(`🛑 [COACH] Arrêt polling messages pour conversation ${selectedItem.id}`)
-      clearInterval(intervalId)
     }
-  }, [selectedItem, authorized, chatQuestions])
+  })
+
+  // Hook pour la visibilité de l'onglet (pause quand tab caché)
+  const { isVisible } = useVisibilityPolling(
+    async () => {
+      if (selectedItem?.type === 'conversation') {
+        // console.log(`🔄 [COACH] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
+        await fetchConversationMessages(selectedItem.id)
+      }
+    },
+    intervalSeconds * 1000, // Convertir en ms pour le hook de visibilité
+    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
+  )
 
   // 📖 MARQUAGE CONDITIONNEL DES MESSAGES COMME LUS
   // Après clic utilisateur + délai de 2 secondes
   useEffect(() => {
     if (!userData || !chatMessages.length) {
-      console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
+      // console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
       return
     }
 
-    console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
+    // console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
 
     // Identifier les messages non lus qui viennent du demandeur (pas du coach)
     const unreadMessagesFromRequester = chatMessages.filter(msg => {
       const isUnread = !msg.is_read_by_expert
       const isFromRequester = msg.sender_id !== userData.id
-      console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromRequester=${isFromRequester}`)
+      // console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromRequester=${isFromRequester}`)
       return isUnread && isFromRequester
     })
 
-    console.log(`📖 [AUTO-READ] ${unreadMessagesFromRequester.length} messages non lus trouvés`)
+    // console.log(`📖 [AUTO-READ] ${unreadMessagesFromRequester.length} messages non lus trouvés`)
 
     if (unreadMessagesFromRequester.length > 0) {
       const messageIds = unreadMessagesFromRequester.map(msg => msg.id)
-      console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
+      // console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
 
       // Marquer comme lus seulement après que l'utilisateur ait cliqué dans la conversation
       const timeoutId = setTimeout(() => {
         if (conversationClicked) {
-          console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
+          // console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
           // Marquer tous les messages comme lus
           messageIds.forEach(messageId => handleMarkMessageAsRead(messageId))
         } else {
-          console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
+          // console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
         }
       }, 2000) // 2 secondes après le clic
 
       return () => clearTimeout(timeoutId)
     } else {
-      console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
+      // console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
     }
   }, [chatMessages, userData, conversationClicked])
 
@@ -203,7 +205,7 @@ export default function CoachPage() {
 
   // Détecter le clic utilisateur dans la zone de chat
   const handleChatClick = () => {
-    console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
+    // console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
     setConversationClicked(true)
   }
 
@@ -254,7 +256,7 @@ export default function CoachPage() {
           *,
           profiles!questions_user_id_fkey(name),
           attachments(id, name, size, type, url, path, created_at),
-          answers!left(id, expert_id, content, created_at)
+          answers!left(id, expert_id, content, created_at, attachments(id, name, size, type, url, path, created_at))
         `)
         //.or(`is_private.eq.FALSE,is_private.is.NULL`) // 🚨 COMMENTÉE : Charger TOUTES les questions !
         .order('created_at', { ascending: false })
@@ -597,22 +599,7 @@ export default function CoachPage() {
 
       setLoadingMessages(true)
 
-      // D'abord tester avec une requête plus simple pour voir si la table existe
-      const { data: testMessages, error: testError } = await supabase
-        .from('messages')
-        .select('id')
-        .limit(1)
-
-      if (testError) {
-        
-        setChatMessages([])
-        setLoadingMessages(false)
-        return
-      }
-
-      
-
-      // Maintenant récupérer les vrais messages avec les infos des expéditeurs
+      // Récupérer les messages avec les infos des expéditeurs
       const { data: messages, error } = await supabase
         .from('messages')
         .select(`
@@ -653,8 +640,8 @@ export default function CoachPage() {
       }
 
       
-      console.log(`✅ MESSAGES CHARGÉS :`, messages?.length || 0, 'messages')
-      console.log(`📋 DETAILS DES MESSAGES:`, messages)
+      // console.log(`✅ MESSAGES CHARGÉS :`, messages?.length || 0, 'messages')
+      // console.log(`📋 DETAILS DES MESSAGES:`, messages)
       setChatMessages(messages || [])
 
       // Identifier les nouveaux messages non lus par l'expert
@@ -663,26 +650,26 @@ export default function CoachPage() {
           .filter((message: any) => message.sender_id !== authUser.id && message.is_read_by_expert === false)
           .map((message: any) => message.id)
 
-        console.log(`🔔 NOUVEAUX MESSAGES NON LUS:`, unreadMessageIds)
+        // console.log(`🔔 NOUVEAUX MESSAGES NON LUS:`, unreadMessageIds)
         setNewMessageIds(new Set(unreadMessageIds))
       } else {
         setNewMessageIds(new Set())
       }
 
       // Charger les fichiers pour chaque message
-      console.log(`🔄 DÉBUT CHARGEMENT FICHIERS pour ${messages?.length || 0} messages`)
+      // console.log(`🔄 DÉBUT CHARGEMENT FICHIERS pour ${messages?.length || 0} messages`)
       if (messages && messages.length > 0) {
-        console.log(`📝 CONDITION REMPLIE - ENTREE DANS LA BOUCLE`)
+        // console.log(`📝 CONDITION REMPLIE - ENTREE DANS LA BOUCLE`)
         messages.forEach((message: any, index: number) => {
-          console.log(`📝 Message ${index + 1}/${messages.length} - ID: ${message.id} - Type: ${typeof message.id}`)
-          console.log(`🚀 CALL LOAD MESSAGE FILES pour ${message.id}`)
+          // console.log(`📝 Message ${index + 1}/${messages.length} - ID: ${message.id} - Type: ${typeof message.id}`)
+          // console.log(`🚀 CALL LOAD MESSAGE FILES pour ${message.id}`)
           loadMessageFiles(message.id)
         })
-        console.log(`✅ BOUCLE FOREACH TERMINÉE`)
+        // console.log(`✅ BOUCLE FOREACH TERMINÉE`)
       } else {
-        console.log(`❌ CONDITION NON REMPLIE - messages est invalide:`, messages)
+        // console.log(`❌ CONDITION NON REMPLIE - messages est invalide:`, messages)
       }
-      console.log(`🏁 FIN DU CHARGEMENT FICHIERS`)
+      // console.log(`🏁 FIN DU CHARGEMENT FICHIERS`)
 
     } catch (error) {
       console.error('💥 Erreur lors de la récupération des messages:', error)
@@ -698,7 +685,7 @@ export default function CoachPage() {
       const files = await getFilesForQuestion(questionId.toString())
       setQuestionFiles(files)
     } catch (error) {
-      
+      console.error(`Erreur chargement fichiers question ${questionId}:`, error)
       setQuestionFiles([])
     }
   }
@@ -708,14 +695,14 @@ export default function CoachPage() {
       const files = await getFilesForAnswer(answerId)
       setAnswerFiles(prev => ({ ...prev, [answerId]: files }))
     } catch (error) {
-      
+      console.error(`Erreur chargement fichiers réponse ${answerId}:`, error)
       setAnswerFiles(prev => ({ ...prev, [answerId]: [] }))
     }
   }
 
   async function loadMessageFiles(messageId: string) {
     try {
-      console.log(`🎯 CHARGEMENT FICHIERS pour message ID: ${messageId}`)
+      // console.log(`🎯 CHARGEMENT FICHIERS pour message ID: ${messageId}`)
 
       // DEBUG : Vérifier d'abord ce qui existe dans la base pour ce message_id
       const { data: debugAttachments, error: debugError } = await supabase
@@ -724,21 +711,21 @@ export default function CoachPage() {
         .eq('message_id', messageId)
 
       if (debugError) {
-        console.log(`🔍 ERREUR REQUÊTE DEBUG pour message ${messageId}:`, debugError)
+        // console.log(`🔍 ERREUR REQUÊTE DEBUG pour message ${messageId}:`, debugError)
       } else {
-        console.log(`🔍 REQUÊTE DEBUG - ATTACHMENTS TROUVÉS pour message ${messageId}:`, debugAttachments)
+        // console.log(`🔍 REQUÊTE DEBUG - ATTACHMENTS TROUVÉS pour message ${messageId}:`, debugAttachments)
       }
 
       const files = await getFilesForMessage(messageId)
-      console.log(`📁 FICHIERS RÉCUPÉRÉS pour message ${messageId}:`, files, `Longueur: ${files.length}`)
-      console.log(`🔍 TYPE DE DONNÉES files:`, typeof files, Array.isArray(files))
-      console.log(`🔍 CONTENU files:`, JSON.stringify(files, null, 2))
+      // console.log(`📁 FICHIERS RÉCUPÉRÉS pour message ${messageId}:`, files, `Longueur: ${files.length}`)
+      // console.log(`🔍 TYPE DE DONNÉES files:`, typeof files, Array.isArray(files))
+      // console.log(`🔍 CONTENU files:`, JSON.stringify(files, null, 2))
 
       setMessageFiles(prev => {
         const newState = { ...prev, [messageId]: files }
-        console.log(`💾 ÉTAT MESSAGEFILES mis à jour:`, newState)
-        console.log(`🔍 TOTAL FICHIERS DANS messageFiles APRES MAJ:`, Object.keys(newState).length, 'messages avec fichiers')
-        console.log(`🔍 VÉRIFICATION messageFiles[${messageId}]:`, newState[messageId])
+        // console.log(`💾 ÉTAT MESSAGEFILES mis à jour:`, newState)
+        // console.log(`🔍 TOTAL FICHIERS DANS messageFiles APRES MAJ:`, Object.keys(newState).length, 'messages avec fichiers')
+        // console.log(`🔍 VÉRIFICATION messageFiles[${messageId}]:`, newState[messageId])
 
         // 🔥 FORCE RE-RENDER du composant pour afficher les fichiers
         setMessageFilesVersion(prev => prev + 1)
@@ -934,14 +921,22 @@ export default function CoachPage() {
             <div className="flex flex-col h-[calc(100vh-73px)]">
               {/* Chat Header */}
               <div className="border-b border-gray-200 px-6 py-4 bg-gray-50">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                    {(question.profiles?.name || question.trainee_name || 'A')?.charAt(0)}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                      {(question.profiles?.name || question.trainee_name || 'A')?.charAt(0)}
+                    </div>
+                    <div>
+                      <h2 className="font-semibold text-gray-900">{question.profiles?.name || question.trainee_name || 'Anonyme'}</h2>
+                      <p className="text-sm text-gray-500">{question.title}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-semibold text-gray-900">{question.profiles?.name || question.trainee_name || 'Anonyme'}</h2>
-                    <p className="text-sm text-gray-500">{question.title}</p>
-                  </div>
+
+                  {/* Indicateur de polling optimisé */}
+                  <PollingIndicatorCompact
+                    isActive={isPollingActive && isVisible}
+                    intervalSeconds={intervalSeconds}
+                  />
                 </div>
               </div>
 
@@ -1088,12 +1083,14 @@ export default function CoachPage() {
                     <Badge className="bg-green-500">Répondue</Badge>
                   </div>
                   {/* Fichiers de la question */}
-                  <FileAttachments
-                    files={questionFiles}
-                    canDelete={question.user_id === userData?.id}
-                    compact={true}
-                    className="mt-4"
-                  />
+                  {questionFiles.length > 0 && (
+                    <FileAttachments
+                      files={questionFiles}
+                      canDelete={question.user_id === userData?.id}
+                      compact={true}
+                      className="mt-4"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -1112,12 +1109,24 @@ export default function CoachPage() {
                   <div className="bg-blue-50 rounded-lg p-4">
                     <p className="text-gray-800">{question.answers[0].content}</p>
                     {/* Fichiers de la réponse */}
-                    <FileAttachments
-                      files={answerFiles[question.answers[0].id] || []}
-                      canDelete={question.answers[0].expert_id === userData?.id}
-                      compact={true}
-                      className="mt-3"
-                    />
+                    {question.answers[0].attachments && question.answers[0].attachments.length > 0 && (
+                      <FileAttachments
+                        files={question.answers[0].attachments.map((att: any) => ({
+                          id: att.id,
+                          name: att.name,
+                          size: att.size || 0,
+                          type: att.type || 'application/octet-stream',
+                          path: att.path || '',
+                          url: att.url || '',
+                          uploaded_by: question.answers[0].expert_id,
+                          answer_id: question.answers[0].id,
+                          created_at: att.created_at || new Date().toISOString()
+                        }))}
+                        canDelete={question.answers[0].expert_id === userData?.id}
+                        compact={true}
+                        className="mt-3"
+                      />
+                    )}
                   </div>
                 </div>
               )}

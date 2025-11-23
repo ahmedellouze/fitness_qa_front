@@ -56,12 +56,12 @@ export function ConversationMessages({
 }: ConversationMessagesProps & { newMessageIds?: Set<string> }) {
 
   // 📝 LOG INDICATEUR NOUVEAUX MESSAGES
-  console.log(`🔔 [INDICATEUR] ${newMessageIds.size} messages marqués comme nouveaux`, Array.from(newMessageIds))
-  console.log('🗨️ ConversationMessages rendu avec:', {
-    messageCount: messages.length,
-    messageFilesCount: Object.keys(messageFiles).length,
-    messageFiles: messageFiles
-  })
+  // console.log(`🔔 [INDICATEUR] ${newMessageIds.size} messages marqués comme nouveaux`, Array.from(newMessageIds))
+  // console.log('🗨️ ConversationMessages rendu avec:', {
+  //   messageCount: messages.length,
+  //   messageFilesCount: Object.keys(messageFiles).length,
+  //   messageFiles: messageFiles
+  // })
 
   // Affichage de chargement
   if (loadingMessages) {
