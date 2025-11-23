@@ -80,7 +80,7 @@ export default function TraineePage() {
     if (!messageIds.length) return
 
     try {
-      console.log(`📖 Marquage automatique de ${messageIds.length} messages comme lus:`, messageIds)
+      // console.log(`📖 Marquage automatique de ${messageIds.length} messages comme lus:`, messageIds)
 
       // Pour les trainees, marquer comme lus dans is_read_by_trainee
       const { error } = await supabase
@@ -105,7 +105,7 @@ export default function TraineePage() {
         return newSet
       })
 
-      console.log(`✅ ${messageIds.length} messages marqués comme lus automatiquement avec succès`)
+      // console.log(`✅ ${messageIds.length} messages marqués comme lus automatiquement avec succès`)
     } catch (error) {
       console.error('❌ Erreur lors du marquage automatique des messages comme lus:', error)
     }
@@ -117,45 +117,45 @@ export default function TraineePage() {
 
   useEffect(() => {
     if (!userData || !chatMessages.length) {
-      console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
+      // console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
       return
     }
 
-    console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
+    // console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
 
     // Identifier les messages non lus qui viennent de l'expert (pas du demandeur)
     const unreadMessagesFromExpert = chatMessages.filter(msg => {
       const isUnread = !msg.is_read_by_expert
       const isFromExpert = msg.sender_id !== userData.id
-      console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromExpert=${isFromExpert}`)
+      // console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromExpert=${isFromExpert}`)
       return isUnread && isFromExpert
     })
 
-    console.log(`📖 [AUTO-READ] ${unreadMessagesFromExpert.length} messages non lus trouvés`)
+    // console.log(`📖 [AUTO-READ] ${unreadMessagesFromExpert.length} messages non lus trouvés`)
 
     if (unreadMessagesFromExpert.length > 0) {
       const messageIds = unreadMessagesFromExpert.map(msg => msg.id)
-      console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
+      // console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
 
       // Marquer comme lus seulement après que l'utilisateur ait cliqué dans la conversation
       const timeoutId = setTimeout(() => {
         if (conversationClicked) {
-          console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
+          // console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
           markMessagesAsRead(messageIds)
         } else {
-          console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
+          // console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
         }
       }, 2000) // 2 secondes après le clic
 
       return () => clearTimeout(timeoutId)
     } else {
-      console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
+      // console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
     }
   }, [chatMessages, userData, conversationClicked])
 
   // Détecter le clic utilisateur dans la zone de chat
   const handleChatClick = () => {
-    console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
+    // console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
     setConversationClicked(true)
   }
 
@@ -176,7 +176,7 @@ export default function TraineePage() {
 
   // Fonction pour marquer un message spécifique comme lu (pour trainee)
   const markSingleMessageAsRead = async (messageId: string) => {
-    console.log(`[TRAINEE] Marquage du message ${messageId} comme lu`)
+    // console.log(`[TRAINEE] Marquage du message ${messageId} comme lu`)
 
     try {
       // Mettre à jour la base de données
@@ -190,13 +190,13 @@ export default function TraineePage() {
         return
       }
 
-      console.log(`✅ Message ${messageId} marqué comme lu avec succès`)
+      // console.log(`✅ Message ${messageId} marqué comme lu avec succès`)
 
       // Supprimer ce message des nouveaux messages locaux
       setNewMessageIds(prev => {
         const newSet = new Set(prev)
         newSet.delete(messageId)
-        console.log(`[TRAINEE] Messages restants: ${newSet.size}`)
+        // console.log(`[TRAINEE] Messages restants: ${newSet.size}`)
         return newSet
       })
 
@@ -227,7 +227,7 @@ export default function TraineePage() {
     enabled: !!(selectedItem?.type === 'conversation' && authorized),
     onPoll: async () => {
       if (selectedItem?.type === 'conversation') {
-        console.log(`🔄 [TRAINEE] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
+        // console.log(`🔄 [TRAINEE] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
       }
     }
@@ -237,7 +237,7 @@ export default function TraineePage() {
   const { isVisible } = useVisibilityPolling(
     async () => {
       if (selectedItem?.type === 'conversation') {
-        console.log(`🔄 [TRAINEE] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
+        // console.log(`🔄 [TRAINEE] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
       }
     },
@@ -606,8 +606,8 @@ export default function TraineePage() {
 
       const newMessageIdsSet = new Set(newMessages.map((msg: any) => msg.id))
 
-      console.log(`[INDICATEUR] [INDICATEUR] ${newMessages.length} messages marqués comme nouveaux:`, Array.from(newMessageIdsSet))
-      console.log(`[INDICATEUR] Total messages chargés: ${messages?.length || 0}`)
+      // console.log(`[INDICATEUR] [INDICATEUR] ${newMessages.length} messages marqués comme nouveaux:`, Array.from(newMessageIdsSet))
+      // console.log(`[INDICATEUR] Total messages chargés: ${messages?.length || 0}`)
 
       // Mettre à jour le state des nouveaux messages
       setNewMessageIds(newMessageIdsSet)
@@ -615,19 +615,19 @@ export default function TraineePage() {
       setChatMessages(messages || [])
 
       // 🔥 Charger les fichiers pour chaque message
-      console.log('🔄 DÉBUT CHARGEMENT FICHIERS pour', messages?.length, 'messages')
+      // console.log('🔄 DÉBUT CHARGEMENT FICHIERS pour', messages?.length, 'messages')
       if (messages && messages.length > 0) {
         messages.forEach(async (message: any) => {
-          console.log('📝 Message', message.id)
+          // console.log('📝 Message', message.id)
           try {
             const files = await getFilesForMessage(message.id)
-            console.log('📁 FICHIERS RÉCUPÉRÉS pour message', message.id, ':', files.length, 'Longueur:', files)
+            // console.log('📁 FICHIERS RÉCUPÉRÉS pour message', message.id, ':', files.length, 'Longueur:', files)
             setMessageFiles((prev: any) => ({
               ...prev,
               [message.id]: files
             }))
           } catch (fileError) {
-            console.log('❌ Erreur chargement fichiers pour', message.id, fileError)
+            // console.log('❌ Erreur chargement fichiers pour', message.id, fileError)
             setMessageFiles((prev: any) => ({
               ...prev,
               [message.id]: []

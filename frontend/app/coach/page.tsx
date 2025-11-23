@@ -83,7 +83,7 @@ export default function CoachPage() {
         return newSet
       })
 
-      console.log(`✅ Message ${messageId} marqué comme lu`)
+      // console.log(`✅ Message ${messageId} marqué comme lu`)
     } catch (error) {
       console.error('Erreur lors du marquage du message comme lu:', error)
     }
@@ -137,7 +137,7 @@ export default function CoachPage() {
     enabled: !!(selectedItem?.type === 'conversation' && authorized),
     onPoll: async () => {
       if (selectedItem?.type === 'conversation') {
-        console.log(`🔄 [COACH] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
+        // console.log(`🔄 [COACH] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
       }
     }
@@ -147,7 +147,7 @@ export default function CoachPage() {
   const { isVisible } = useVisibilityPolling(
     async () => {
       if (selectedItem?.type === 'conversation') {
-        console.log(`🔄 [COACH] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
+        // console.log(`🔄 [COACH] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
       }
     },
@@ -159,40 +159,40 @@ export default function CoachPage() {
   // Après clic utilisateur + délai de 2 secondes
   useEffect(() => {
     if (!userData || !chatMessages.length) {
-      console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
+      // console.log(`📖 [AUTO-READ] Pas de userData ou pas de messages`, { userData: !!userData, messageCount: chatMessages.length })
       return
     }
 
-    console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
+    // console.log(`📖 [AUTO-READ] Vérification des messages non lus...`)
 
     // Identifier les messages non lus qui viennent du demandeur (pas du coach)
     const unreadMessagesFromRequester = chatMessages.filter(msg => {
       const isUnread = !msg.is_read_by_expert
       const isFromRequester = msg.sender_id !== userData.id
-      console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromRequester=${isFromRequester}`)
+      // console.log(`📖 [AUTO-READ] Message ${msg.id}: is_read_by_expert=${msg.is_read_by_expert}, sender_id=${msg.sender_id}, user_id=${userData.id}, isUnread=${isUnread}, isFromRequester=${isFromRequester}`)
       return isUnread && isFromRequester
     })
 
-    console.log(`📖 [AUTO-READ] ${unreadMessagesFromRequester.length} messages non lus trouvés`)
+    // console.log(`📖 [AUTO-READ] ${unreadMessagesFromRequester.length} messages non lus trouvés`)
 
     if (unreadMessagesFromRequester.length > 0) {
       const messageIds = unreadMessagesFromRequester.map(msg => msg.id)
-      console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
+      // console.log(`👁️ Marquage automatique programmé de ${messageIds.length} messages comme lus:`, messageIds)
 
       // Marquer comme lus seulement après que l'utilisateur ait cliqué dans la conversation
       const timeoutId = setTimeout(() => {
         if (conversationClicked) {
-          console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
+          // console.log(`👁️ Marquage automatique exécuté après clic utilisateur`)
           // Marquer tous les messages comme lus
           messageIds.forEach(messageId => handleMarkMessageAsRead(messageId))
         } else {
-          console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
+          // console.log(`👁️ Marquage automatique annulé - pas de clic utilisateur`)
         }
       }, 2000) // 2 secondes après le clic
 
       return () => clearTimeout(timeoutId)
     } else {
-      console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
+      // console.log(`📖 [AUTO-READ] Aucun message à marquer comme lu`)
     }
   }, [chatMessages, userData, conversationClicked])
 
@@ -205,7 +205,7 @@ export default function CoachPage() {
 
   // Détecter le clic utilisateur dans la zone de chat
   const handleChatClick = () => {
-    console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
+    // console.log(`📖 [CLIC] Utilisateur a cliqué dans la conversation - marquage activé`)
     setConversationClicked(true)
   }
 
@@ -640,8 +640,8 @@ export default function CoachPage() {
       }
 
       
-      console.log(`✅ MESSAGES CHARGÉS :`, messages?.length || 0, 'messages')
-      console.log(`📋 DETAILS DES MESSAGES:`, messages)
+      // console.log(`✅ MESSAGES CHARGÉS :`, messages?.length || 0, 'messages')
+      // console.log(`📋 DETAILS DES MESSAGES:`, messages)
       setChatMessages(messages || [])
 
       // Identifier les nouveaux messages non lus par l'expert
@@ -650,26 +650,26 @@ export default function CoachPage() {
           .filter((message: any) => message.sender_id !== authUser.id && message.is_read_by_expert === false)
           .map((message: any) => message.id)
 
-        console.log(`🔔 NOUVEAUX MESSAGES NON LUS:`, unreadMessageIds)
+        // console.log(`🔔 NOUVEAUX MESSAGES NON LUS:`, unreadMessageIds)
         setNewMessageIds(new Set(unreadMessageIds))
       } else {
         setNewMessageIds(new Set())
       }
 
       // Charger les fichiers pour chaque message
-      console.log(`🔄 DÉBUT CHARGEMENT FICHIERS pour ${messages?.length || 0} messages`)
+      // console.log(`🔄 DÉBUT CHARGEMENT FICHIERS pour ${messages?.length || 0} messages`)
       if (messages && messages.length > 0) {
-        console.log(`📝 CONDITION REMPLIE - ENTREE DANS LA BOUCLE`)
+        // console.log(`📝 CONDITION REMPLIE - ENTREE DANS LA BOUCLE`)
         messages.forEach((message: any, index: number) => {
-          console.log(`📝 Message ${index + 1}/${messages.length} - ID: ${message.id} - Type: ${typeof message.id}`)
-          console.log(`🚀 CALL LOAD MESSAGE FILES pour ${message.id}`)
+          // console.log(`📝 Message ${index + 1}/${messages.length} - ID: ${message.id} - Type: ${typeof message.id}`)
+          // console.log(`🚀 CALL LOAD MESSAGE FILES pour ${message.id}`)
           loadMessageFiles(message.id)
         })
-        console.log(`✅ BOUCLE FOREACH TERMINÉE`)
+        // console.log(`✅ BOUCLE FOREACH TERMINÉE`)
       } else {
-        console.log(`❌ CONDITION NON REMPLIE - messages est invalide:`, messages)
+        // console.log(`❌ CONDITION NON REMPLIE - messages est invalide:`, messages)
       }
-      console.log(`🏁 FIN DU CHARGEMENT FICHIERS`)
+      // console.log(`🏁 FIN DU CHARGEMENT FICHIERS`)
 
     } catch (error) {
       console.error('💥 Erreur lors de la récupération des messages:', error)
@@ -702,7 +702,7 @@ export default function CoachPage() {
 
   async function loadMessageFiles(messageId: string) {
     try {
-      console.log(`🎯 CHARGEMENT FICHIERS pour message ID: ${messageId}`)
+      // console.log(`🎯 CHARGEMENT FICHIERS pour message ID: ${messageId}`)
 
       // DEBUG : Vérifier d'abord ce qui existe dans la base pour ce message_id
       const { data: debugAttachments, error: debugError } = await supabase
@@ -711,21 +711,21 @@ export default function CoachPage() {
         .eq('message_id', messageId)
 
       if (debugError) {
-        console.log(`🔍 ERREUR REQUÊTE DEBUG pour message ${messageId}:`, debugError)
+        // console.log(`🔍 ERREUR REQUÊTE DEBUG pour message ${messageId}:`, debugError)
       } else {
-        console.log(`🔍 REQUÊTE DEBUG - ATTACHMENTS TROUVÉS pour message ${messageId}:`, debugAttachments)
+        // console.log(`🔍 REQUÊTE DEBUG - ATTACHMENTS TROUVÉS pour message ${messageId}:`, debugAttachments)
       }
 
       const files = await getFilesForMessage(messageId)
-      console.log(`📁 FICHIERS RÉCUPÉRÉS pour message ${messageId}:`, files, `Longueur: ${files.length}`)
-      console.log(`🔍 TYPE DE DONNÉES files:`, typeof files, Array.isArray(files))
-      console.log(`🔍 CONTENU files:`, JSON.stringify(files, null, 2))
+      // console.log(`📁 FICHIERS RÉCUPÉRÉS pour message ${messageId}:`, files, `Longueur: ${files.length}`)
+      // console.log(`🔍 TYPE DE DONNÉES files:`, typeof files, Array.isArray(files))
+      // console.log(`🔍 CONTENU files:`, JSON.stringify(files, null, 2))
 
       setMessageFiles(prev => {
         const newState = { ...prev, [messageId]: files }
-        console.log(`💾 ÉTAT MESSAGEFILES mis à jour:`, newState)
-        console.log(`🔍 TOTAL FICHIERS DANS messageFiles APRES MAJ:`, Object.keys(newState).length, 'messages avec fichiers')
-        console.log(`🔍 VÉRIFICATION messageFiles[${messageId}]:`, newState[messageId])
+        // console.log(`💾 ÉTAT MESSAGEFILES mis à jour:`, newState)
+        // console.log(`🔍 TOTAL FICHIERS DANS messageFiles APRES MAJ:`, Object.keys(newState).length, 'messages avec fichiers')
+        // console.log(`🔍 VÉRIFICATION messageFiles[${messageId}]:`, newState[messageId])
 
         // 🔥 FORCE RE-RENDER du composant pour afficher les fichiers
         setMessageFilesVersion(prev => prev + 1)
