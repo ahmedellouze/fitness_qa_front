@@ -113,7 +113,7 @@ export function FileAttachments({
                 variant="ghost"
                 size="sm"
                 onClick={() => handleDownload(file)}
-                className="h-6 w-6 p-0 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                className="h-6 w-6 p-0 text-blue-600 bg-blue-50 hover:text-blue-800 hover:bg-blue-100"
                 title="Télécharger"
               >
                 <Download className="h-3 w-3" />

@@ -99,7 +99,7 @@ export function useSmartPolling({
     const poll = async () => {
       // Éviter les appels multiples simultanés
       if (isPollingRef.current) {
-        console.log('⏭️ Polling déjà en cours, skip...');
+        //console.log('⏭️ Polling déjà en cours, skip...');
         timeoutRef.current = setTimeout(poll, currentInterval);
         return;
       }
@@ -109,7 +109,7 @@ export function useSmartPolling({
       try {
         await onPollRef.current();
       } catch (error) {
-        console.error('❌ Polling error:', error);
+        //console.error('❌ Polling error:', error);
       } finally {
         isPollingRef.current = false;
       }

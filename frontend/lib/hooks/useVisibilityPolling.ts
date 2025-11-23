@@ -42,7 +42,7 @@ export function useVisibilityPolling(
       setIsVisible(nowVisible);
 
       if (nowVisible) {
-        console.log('👁️ Onglet visible - Polling activé');
+        //console.log('👁️ Onglet visible - Polling activé');
         // Si l'onglet redevient visible après plus de 30s, poll immédiatement
         const timeSinceLastPoll = Date.now() - lastPollTime;
         if (timeSinceLastPoll > 30000) {
@@ -50,7 +50,7 @@ export function useVisibilityPolling(
           setLastPollTime(Date.now());
         }
       } else {
-        console.log('😴 Onglet caché - Polling en pause');
+        //console.log('😴 Onglet caché - Polling en pause');
       }
     };
 

@@ -113,12 +113,12 @@ export default function CoachPage() {
         question = chatQuestions.find((q) => q.id === selectedItem.id)
       }
 
-      // Charger les fichiers des réponses
-      if (question?.answers && question.answers.length > 0) {
-        question.answers.forEach((answer: any) => {
-          loadAnswerFiles(answer.id)
-        })
-      }
+      // Charger les fichiers des réponses (plus nécessaire car inclus dans la jointure SQL)
+      // if (question?.answers && question.answers.length > 0) {
+      //   question.answers.forEach((answer: any) => {
+      //     loadAnswerFiles(answer.id)
+      //   })
+      // }
 
       // Pour les questions de chat, récupérer aussi les messages
       const chatQuestion = chatQuestions.find((q) => q.id === selectedItem.id)
@@ -256,7 +256,7 @@ export default function CoachPage() {
           *,
           profiles!questions_user_id_fkey(name),
           attachments(id, name, size, type, url, path, created_at),
-          answers!left(id, expert_id, content, created_at)
+          answers!left(id, expert_id, content, created_at, attachments(id, name, size, type, url, path, created_at))
         `)
         //.or(`is_private.eq.FALSE,is_private.is.NULL`) // 🚨 COMMENTÉE : Charger TOUTES les questions !
         .order('created_at', { ascending: false })
@@ -685,7 +685,7 @@ export default function CoachPage() {
       const files = await getFilesForQuestion(questionId.toString())
       setQuestionFiles(files)
     } catch (error) {
-      
+      console.error(`Erreur chargement fichiers question ${questionId}:`, error)
       setQuestionFiles([])
     }
   }
@@ -695,7 +695,7 @@ export default function CoachPage() {
       const files = await getFilesForAnswer(answerId)
       setAnswerFiles(prev => ({ ...prev, [answerId]: files }))
     } catch (error) {
-      
+      console.error(`Erreur chargement fichiers réponse ${answerId}:`, error)
       setAnswerFiles(prev => ({ ...prev, [answerId]: [] }))
     }
   }
@@ -1083,12 +1083,14 @@ export default function CoachPage() {
                     <Badge className="bg-green-500">Répondue</Badge>
                   </div>
                   {/* Fichiers de la question */}
-                  <FileAttachments
-                    files={questionFiles}
-                    canDelete={question.user_id === userData?.id}
-                    compact={true}
-                    className="mt-4"
-                  />
+                  {questionFiles.length > 0 && (
+                    <FileAttachments
+                      files={questionFiles}
+                      canDelete={question.user_id === userData?.id}
+                      compact={true}
+                      className="mt-4"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -1107,12 +1109,24 @@ export default function CoachPage() {
                   <div className="bg-blue-50 rounded-lg p-4">
                     <p className="text-gray-800">{question.answers[0].content}</p>
                     {/* Fichiers de la réponse */}
-                    <FileAttachments
-                      files={answerFiles[question.answers[0].id] || []}
-                      canDelete={question.answers[0].expert_id === userData?.id}
-                      compact={true}
-                      className="mt-3"
-                    />
+                    {question.answers[0].attachments && question.answers[0].attachments.length > 0 && (
+                      <FileAttachments
+                        files={question.answers[0].attachments.map((att: any) => ({
+                          id: att.id,
+                          name: att.name,
+                          size: att.size || 0,
+                          type: att.type || 'application/octet-stream',
+                          path: att.path || '',
+                          url: att.url || '',
+                          uploaded_by: question.answers[0].expert_id,
+                          answer_id: question.answers[0].id,
+                          created_at: att.created_at || new Date().toISOString()
+                        }))}
+                        canDelete={question.answers[0].expert_id === userData?.id}
+                        compact={true}
+                        className="mt-3"
+                      />
+                    )}
                   </div>
                 </div>
               )}

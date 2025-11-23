@@ -635,7 +635,7 @@ export default function TraineePage() {
           }
         })
       }
-      console.log('✅ FIN DU CHARGEMENT FICHIERS')
+     // console.log('✅ FIN DU CHARGEMENT FICHIERS')
 
     } catch (error) {
       console.error('💥 Erreur lors de la récupération des messages:', error)
