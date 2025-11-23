@@ -222,7 +222,7 @@ export default function TraineePage() {
   // Utilise les hooks intelligents pour adapter la fréquence selon l'activité utilisateur
   const { isActive: isPollingActive, intervalSeconds } = useSmartPolling({
     interval: 30000,      // 30s par défaut
-    minInterval: 10000,   // 10s si très actif
+    minInterval: 30000,   // 30s minimum (même intervalle)
     maxInterval: 120000,  // 2min si inactif
     enabled: !!(selectedItem?.type === 'conversation' && authorized),
     onPoll: async () => {
