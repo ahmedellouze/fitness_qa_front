@@ -17,6 +17,10 @@ import { FileAttachments } from "@/components/FileAttachments"
 import { useFileUpload, UploadedFile } from "@/lib/useFileUpload"
 import { MessageInput } from "@/components/ui/message-input"
 import { FileUpload } from "@/components/ui/file-upload"
+// AJOUTER CES IMPORTS EN HAUT DU FICHIER
+import { useSmartPolling } from "@/lib/hooks/useSmartPolling"
+import { useVisibilityPolling } from "@/lib/hooks/useVisibilityPolling"
+import { PollingIndicator } from "@/components/polling/PollingIndicator"
 
 export default function CoachPage() {
    const [selectedItem, setSelectedItem] = useState<{ type: 'question' | 'conversation', id: number | string } | null>(null)
@@ -124,34 +128,31 @@ export default function CoachPage() {
     }
   }, [selectedItem, authorized])
 
-  // ✨ POLLING AUTOMATIQUE DES MESSAGES chaque 30 secondes
-  useEffect(() => {
-    if (!selectedItem || !authorized) return
-
-    // Vérifier si c'est une conversation avec messages
-    const chatQuestion = chatQuestions.find((q) => q.id === selectedItem.id)
-    if (!chatQuestion) return
-
-    console.log(`🔄 [COACH] Démarrage polling messages every 30s pour conversation ${selectedItem.id}`)
-
-    // Premier fetch immédiat déjà fait dans le useEffect précédent
-
-    // Polling automatique toutes les 30 secondes
-    const intervalId = setInterval(async () => {
-      try {
-        console.log(`🔄 [COACH] Rafraîchissement automatique messages conversation ${selectedItem.id}`)
+  // ✨ NOUVEAU SYSTÈME DE POLLING OPTIMISÉ
+  // Utilise les hooks intelligents pour adapter la fréquence selon l'activité utilisateur
+  const { isActive: isPollingActive, currentInterval, activityLevel } = useSmartPolling(
+    30000, // Intervalle de base: 30 secondes
+    120000, // Intervalle max: 2 minutes
+    async () => {
+      if (selectedItem?.type === 'conversation') {
+        console.log(`🔄 [COACH] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
-      } catch (error) {
-        console.error('❌ [COACH] Erreur lors du polling automatique:', error)
       }
-    }, 30000) // 30 secondes
+    },
+    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
+  )
 
-    // Cleanup: arrêter le polling quand on change de conversation ou quitte la page
-    return () => {
-      console.log(`🛑 [COACH] Arrêt polling messages pour conversation ${selectedItem.id}`)
-      clearInterval(intervalId)
-    }
-  }, [selectedItem, authorized, chatQuestions])
+  // Hook pour la visibilité de l'onglet (pause quand tab caché)
+  const { isVisible, isActive: isVisibilityActive } = useVisibilityPolling(
+    async () => {
+      if (selectedItem?.type === 'conversation') {
+        console.log(`🔄 [COACH] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
+        await fetchConversationMessages(selectedItem.id)
+      }
+    },
+    currentInterval, // Utilise l'intervalle adapté par le polling intelligent
+    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
+  )
 
   // 📖 MARQUAGE CONDITIONNEL DES MESSAGES COMME LUS
   // Après clic utilisateur + délai de 2 secondes
@@ -934,13 +935,25 @@ export default function CoachPage() {
             <div className="flex flex-col h-[calc(100vh-73px)]">
               {/* Chat Header */}
               <div className="border-b border-gray-200 px-6 py-4 bg-gray-50">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                    {(question.profiles?.name || question.trainee_name || 'A')?.charAt(0)}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                      {(question.profiles?.name || question.trainee_name || 'A')?.charAt(0)}
+                    </div>
+                    <div>
+                      <h2 className="font-semibold text-gray-900">{question.profiles?.name || question.trainee_name || 'Anonyme'}</h2>
+                      <p className="text-sm text-gray-500">{question.title}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-semibold text-gray-900">{question.profiles?.name || question.trainee_name || 'Anonyme'}</h2>
-                    <p className="text-sm text-gray-500">{question.title}</p>
+
+                  {/* Indicateur de polling optimisé */}
+                  <div className="flex items-center gap-2">
+                    <PollingIndicator
+                      isActive={isPollingActive && isVisibilityActive}
+                      intervalSeconds={Math.round(currentInterval / 1000)}
+                      isVisible={isVisible}
+                      className="text-xs"
+                    />
                   </div>
                 </div>
               </div>

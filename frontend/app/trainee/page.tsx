@@ -19,6 +19,10 @@ import { MessageInput } from "@/components/ui/message-input"
 import { FileUpload } from "@/components/ui/file-upload"
 import { useFileUpload, UploadedFile } from "@/lib/useFileUpload"
 import { FileAttachments } from "@/components/FileAttachments"
+// AJOUTER CES IMPORTS EN HAUT DU FICHIER
+import { useSmartPolling } from "@/lib/hooks/useSmartPolling"
+import { useVisibilityPolling } from "@/lib/hooks/useVisibilityPolling"
+import { PollingIndicator } from "@/components/polling/PollingIndicator"
 
 export default function TraineePage() {
   const [selectedItem, setSelectedItem] = useState<{ type: 'question' | 'conversation', id: number | string } | null>(null)
@@ -210,34 +214,31 @@ export default function TraineePage() {
     checkAccess()
   }, [])
 
-  // ✨ POLLING AUTOMATIQUE DES MESSAGES chaque 30 secondes
-  useEffect(() => {
-    if (!selectedItem || !authorized) return
-
-    // Vérifier si c'est une conversation avec messages
-    const chatQuestion = chatConversations.find((q) => q.id === selectedItem.id)
-    if (!chatQuestion) return
-
-    console.log(`🔄 [TRAINEE] Démarrage polling messages every 30s pour conversation ${selectedItem.id}`)
-
-    // Premier fetch immédiat déjà fait dans le useEffect précédent
-
-    // Polling automatique toutes les 30 secondes
-    const intervalId = setInterval(async () => {
-      try {
-        console.log(`🔄 [TRAINEE] Rafraîchissement automatique messages conversation ${selectedItem.id}`)
+  // ✨ NOUVEAU SYSTÈME DE POLLING OPTIMISÉ
+  // Utilise les hooks intelligents pour adapter la fréquence selon l'activité utilisateur
+  const { isActive: isPollingActive, currentInterval, activityLevel } = useSmartPolling(
+    30000, // Intervalle de base: 30 secondes
+    120000, // Intervalle max: 2 minutes
+    async () => {
+      if (selectedItem?.type === 'conversation') {
+        console.log(`🔄 [TRAINEE] Polling optimisé - Rafraîchissement messages conversation ${selectedItem.id}`)
         await fetchConversationMessages(selectedItem.id)
-      } catch (error) {
-        console.error('❌ [TRAINEE] Erreur lors du polling automatique:', error)
       }
-    }, 30000) // 30 secondes
+    },
+    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
+  )
 
-    // Cleanup: arrêter le polling quand on change de conversation ou quitte la page
-    return () => {
-      console.log(`🛑 [TRAINEE] Arrêt polling messages pour conversation ${selectedItem.id}`)
-      clearInterval(intervalId)
-    }
-  }, [selectedItem, authorized, chatConversations])
+  // Hook pour la visibilité de l'onglet (pause quand tab caché)
+  const { isVisible, isActive: isVisibilityActive } = useVisibilityPolling(
+    async () => {
+      if (selectedItem?.type === 'conversation') {
+        console.log(`🔄 [TRAINEE] Polling visibilité - Rafraîchissement messages conversation ${selectedItem.id}`)
+        await fetchConversationMessages(selectedItem.id)
+      }
+    },
+    currentInterval, // Utilise l'intervalle adapté par le polling intelligent
+    !!(selectedItem?.type === 'conversation' && authorized) // Activé seulement si on est dans une conversation
+  )
 
   // Hook pour réinitialiser l'état de clic quand on change de conversation
   useEffect(() => {
@@ -966,7 +967,15 @@ export default function TraineePage() {
                     </div>
                   </div>
 
-                  {/* Boutons de contrôle - supprimé car chaque message a son propre bouton */}
+                  {/* Indicateur de polling optimisé */}
+                  <div className="flex items-center gap-2">
+                    <PollingIndicator
+                      isActive={isPollingActive && isVisibilityActive}
+                      intervalSeconds={Math.round(currentInterval / 1000)}
+                      isVisible={isVisible}
+                      className="text-xs"
+                    />
+                  </div>
                 </div>
               </div>
 
