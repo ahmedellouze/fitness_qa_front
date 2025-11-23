@@ -10,11 +10,7 @@ export { default as UserMenu } from './UserMenu'
 export { default as ErrorBoundary } from './ErrorBoundary'
 export { default as PageLoader } from './PageLoader'
 
-// Composants partagés
-export { default as DashboardLayout } from './shared/DashboardLayout'
-export { default as ConversationManager } from './shared/ConversationManager'
-export { default as QuestionDetail } from './shared/QuestionDetail'
-export { default as QuestionsList } from './shared/QuestionsList'
+// Composants partagés (supprimés car non utilisés)
 export { MarkAsReadButton } from './MarkAsReadButton'
 export { default as PageHeader } from './PageHeader'
 export { SidebarMenu } from './SidebarMenu'
