@@ -30,6 +30,8 @@ export function useSmartPolling({
   const lastActivityRef = useRef(Date.now());
   const isPollingRef = useRef(false);
   const onPollRef = useRef(onPoll);
+
+  // Mettre à jour la ref quand onPoll change
   onPollRef.current = onPoll;
 
   // Détecter l'activité utilisateur
@@ -103,7 +105,7 @@ export function useSmartPolling({
       }
 
       isPollingRef.current = true;
-      
+
       try {
         await onPollRef.current();
       } catch (error) {
@@ -111,7 +113,7 @@ export function useSmartPolling({
       } finally {
         isPollingRef.current = false;
       }
-      
+
       // Planifier le prochain poll
       timeoutRef.current = setTimeout(poll, currentInterval);
     };
@@ -125,7 +127,7 @@ export function useSmartPolling({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [enabled, currentInterval]);
+  }, [enabled, currentInterval]); // Garder seulement les vraies dépendances
 
   return { 
     isActive, 

@@ -20,6 +20,8 @@ export function useVisibilityPolling(
 
   // Utiliser une ref pour éviter les recréations constantes
   const callbackRef = useRef(callback);
+
+  // Mettre à jour la ref quand callback change
   callbackRef.current = callback;
 
   // Marquer qu'on est côté client
